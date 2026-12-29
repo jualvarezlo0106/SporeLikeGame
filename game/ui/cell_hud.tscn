@@ -1,6 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://ui/cell_hud.gd" id="1_hud"]
+[ext_resource type="Texture2D" path="res://assets/art_2d/icon_dna.svg" id="2_dna"]
+[ext_resource type="Texture2D" path="res://assets/art_2d/icon_diet_omni.svg" id="3_diet"]
 
 [node name="CellHUD" type="Control"]
 layout_mode = 3
@@ -16,7 +18,7 @@ script = ExtResource("1_hud")
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 112.0
+offset_bottom = 122.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_override_constants/margin_left = 16
@@ -29,15 +31,23 @@ mouse_filter = 2
 theme_override_constants/separation = 16
 
 [node name="StatsPanel" type="PanelContainer" parent="TopMargin/TopRow"]
-custom_minimum_size = Vector2(270, 0)
+custom_minimum_size = Vector2(315, 0)
 layout_mode = 2
 
 [node name="VBox" type="VBoxContainer" parent="TopMargin/TopRow/StatsPanel"]
 layout_mode = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 5
 
 [node name="HeaderRow" type="HBoxContainer" parent="TopMargin/TopRow/StatsPanel/VBox"]
 layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="DNAIcon" type="TextureRect" parent="TopMargin/TopRow/StatsPanel/VBox/HeaderRow"]
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+texture = ExtResource("2_dna")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="DNALabel" type="Label" parent="TopMargin/TopRow/StatsPanel/VBox/HeaderRow"]
 unique_name_in_owner = true
@@ -46,10 +56,18 @@ size_flags_horizontal = 3
 theme_override_font_sizes/font_size = 18
 text = "ADN: 20"
 
+[node name="DietIcon" type="TextureRect" parent="TopMargin/TopRow/StatsPanel/VBox/HeaderRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(24, 24)
+layout_mode = 2
+texture = ExtResource("3_diet")
+expand_mode = 1
+stretch_mode = 5
+
 [node name="DietLabel" type="Label" parent="TopMargin/TopRow/StatsPanel/VBox/HeaderRow"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 14
 text = "Dieta: Omnívoro"
 
 [node name="HealthLabel" type="Label" parent="TopMargin/TopRow/StatsPanel/VBox"]
@@ -115,12 +133,13 @@ theme_override_constants/margin_bottom = 14
 [node name="BottomBar" type="HBoxContainer" parent="BottomMargin"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 
 [node name="HintPanel" type="PanelContainer" parent="BottomMargin/BottomBar"]
 layout_mode = 2
 
 [node name="HintLabel" type="Label" parent="BottomMargin/BottomBar/HintPanel"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
 text = "WASD/Flechas: Nadar  ·  Espacio: Impulso  ·  E: Mutar"
@@ -130,15 +149,21 @@ layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 
+[node name="MuteButton" type="Button" parent="BottomMargin/BottomBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(118, 44)
+layout_mode = 2
+text = "Audio: ON"
+
 [node name="EditorButton" type="Button" parent="BottomMargin/BottomBar"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(180, 44)
+custom_minimum_size = Vector2(170, 44)
 layout_mode = 2
 text = "Mutar / Editor (E)"
 
 [node name="EvolveButton" type="Button" parent="BottomMargin/BottomBar"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(210, 44)
+custom_minimum_size = Vector2(205, 44)
 layout_mode = 2
 disabled = true
 text = "Evolucionar (100%)"

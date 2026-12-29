@@ -21,6 +21,8 @@ var _state: AIState = AIState.WANDER
 var _wander_dir: Vector2 = Vector2.RIGHT
 var _wander_timer: float = 0.0
 var _alive: bool = true
+var _slow_timer: float = 0.0
+var _slow_factor: float = 1.0
 
 @onready var visual: CellVisual = $CellVisual
 
@@ -72,6 +74,13 @@ func _physics_process(delta: float) -> void:
 	if not _alive:
 		return
 
+	if _slow_timer > 0.0:
+		_slow_timer = maxf(0.0, _slow_timer - delta)
+		if _slow_timer <= 0.0:
+			_slow_factor = 1.0
+			if visual != null:
+				visual.modulate = Color.WHITE
+
 	_wander_timer -= delta
 	if _wander_timer <= 0.0:
 		_wander_dir = Vector2.from_angle(randf() * TAU)
@@ -93,7 +102,7 @@ func _physics_process(delta: float) -> void:
 				desired_dir = -to_player.normalized()
 
 	var speed_mult: float = 1.15 if _state == AIState.CHASE else (1.2 if _state == AIState.FLEE else 0.72)
-	velocity = velocity.lerp(desired_dir * (move_speed * speed_mult), 1.0 - exp(-5.0 * delta))
+	velocity = velocity.lerp(desired_dir * (move_speed * speed_mult * _slow_factor), 1.0 - exp(-5.0 * delta))
 	move_and_slide()
 
 	if position.length() > arena_radius:
@@ -103,6 +112,13 @@ func _physics_process(delta: float) -> void:
 	if velocity.length_squared() > 9.0:
 		rotation = lerp_angle(rotation, velocity.angle(), 1.0 - exp(-6.0 * delta))
 	visual.swim_speed_factor = clampf(velocity.length() / maxf(1.0, move_speed), 0.2, 1.8)
+
+
+func apply_slow(factor: float, duration: float) -> void:
+	_slow_factor = minf(_slow_factor, clampf(factor, 0.25, 1.0))
+	_slow_timer = maxf(_slow_timer, duration)
+	if visual != null:
+		visual.modulate = Color(0.68, 1.0, 0.62, 1.0)
 
 
 func take_damage(amount: float, knock_dir: Vector2) -> void:

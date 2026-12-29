@@ -13,7 +13,10 @@ func _initialize() -> void:
 	for test_name: String in [
 		"test_part_catalog_loads",
 		"test_gamestate_dna_and_refund",
+		"test_gamestate_new_parts_stats",
 		"test_gamestate_evolution_trigger",
+		"test_audio_manager_and_buses",
+		"test_toxin_cloud_damages_and_slows",
 		"test_player_movement_and_eating",
 		"test_ui_layout_and_focus",
 	]:
@@ -40,14 +43,76 @@ func assert_true(cond: bool, label: String) -> void:
 func test_part_catalog_loads() -> bool:
 	var catalog: Node = root.get_node("PartCatalog")
 	var parts: Array[CellPartData] = catalog.get_all_parts()
-	assert_eq(parts.size(), 6, "catalog has 6 cell parts")
+	assert_eq(parts.size(), 9, "catalog has 9 cell parts")
+
+	for expected_id: StringName in [&"mouth_jaw", &"jet_nozzle", &"toxin_gland", &"chemoreceptor"]:
+		assert_true(catalog.get_part(expected_id) != null, "part exists: %s" % str(expected_id))
 
 	var jaw: CellPartData = catalog.get_part(&"mouth_jaw")
-	assert_true(jaw != null, "mouth_jaw loads as CellPartData")
 	if jaw != null:
 		var copy: CellPartData = jaw.duplicate(true) as CellPartData
 		copy.dna_cost += 50
 		assert_true(copy.dna_cost != jaw.dna_cost, "duplicate(true) does not mutate template")
+	return true
+
+
+func test_gamestate_new_parts_stats() -> bool:
+	var gs: Node = root.get_node("GameState")
+	gs.start_new_run(gs.DietType.OMNIVORE)
+	gs.add_dna(100)
+	assert_true(gs.buy_and_equip_part(&"jet_nozzle"), "equip jet_nozzle")
+	assert_true(gs.buy_and_equip_part(&"toxin_gland"), "equip toxin_gland")
+	assert_true(gs.buy_and_equip_part(&"chemoreceptor"), "equip chemoreceptor")
+	var stats: Dictionary = gs.get_computed_stats()
+	assert_true(float(stats["dash_power_bonus"]) > 0.0, "dash_power_bonus > 0")
+	assert_eq(int(stats["toxin_level"]), 1, "toxin_level == 1")
+	assert_eq(int(stats["chemoreceptor_level"]), 1, "chemoreceptor_level == 1")
+	return true
+
+
+func test_audio_manager_and_buses() -> bool:
+	for bus_name: StringName in [&"Master", &"SFX", &"Ambient"]:
+		assert_true(AudioServer.get_bus_index(bus_name) != -1, "audio bus exists: %s" % str(bus_name))
+	var am: Node = root.get_node("AudioManager")
+	assert_true(am.get_available_sfx_names().size() >= 8, "AudioManager synthesizes >=8 SFX")
+	am.set_bus_volume(&"SFX", 0.0)
+	assert_true(AudioServer.is_bus_mute(AudioServer.get_bus_index(&"SFX")), "volume 0 mutes SFX instead of -inf")
+	am.set_bus_volume(&"SFX", 0.8)
+	assert_eq(AudioServer.is_bus_mute(AudioServer.get_bus_index(&"SFX")), false, "volume 0.8 unmutes SFX")
+	am.set_muted(true)
+	assert_eq(am.is_muted(), true, "AudioManager mute toggles on")
+	am.set_muted(false)
+	assert_eq(am.is_muted(), false, "AudioManager mute toggles off")
+	return true
+
+
+func test_toxin_cloud_damages_and_slows() -> bool:
+	var holder: Node2D = Node2D.new()
+	root.add_child(holder)
+
+	var ai: CharacterBody2D = (load("res://src/era_cell/ai_cell.tscn") as PackedScene).instantiate() as CharacterBody2D
+	ai.position = Vector2(20.0, 0.0)
+	holder.add_child(ai)
+	ai.set("max_health", 100.0)
+	ai.set("health", 100.0)
+
+	var cloud: Area2D = (load("res://src/era_cell/toxin_cloud.tscn") as PackedScene).instantiate() as Area2D
+	cloud.position = Vector2.ZERO
+	cloud.set("toxin_level", 1)
+	cloud.set("tick_interval", 0.05)
+	holder.add_child(cloud)
+
+	var start_hp: float = float(ai.get("health"))
+	for _i: int in 10:
+		await physics_frame
+		await process_frame
+
+	assert_true(is_instance_valid(ai), "ai survived partial toxin damage")
+	assert_true(float(ai.get("health")) < start_hp, "toxin cloud damages overlapping AICell")
+	assert_true(float(ai.get("_slow_factor")) < 1.0, "toxin cloud slows overlapping AICell")
+
+	holder.queue_free()
+	await process_frame
 	return true
 
 

@@ -3,6 +3,7 @@ extends Node2D
 
 const FOOD_SCENE: PackedScene = preload("res://src/era_cell/food_chunk.tscn")
 const AI_CELL_SCENE: PackedScene = preload("res://src/era_cell/ai_cell.tscn")
+const TOXIN_CLOUD_SCENE: PackedScene = preload("res://src/era_cell/toxin_cloud.tscn")
 
 @export var arena_radius: float = 1120.0
 @export var target_plants: int = 28
@@ -12,6 +13,7 @@ const AI_CELL_SCENE: PackedScene = preload("res://src/era_cell/ai_cell.tscn")
 
 @onready var food_container: Node2D = $FoodContainer
 @onready var ai_container: Node2D = $AICellContainer
+@onready var effects_container: Node2D = $EffectsContainer
 @onready var player: PlayerCell = $PlayerCell
 @onready var spawn_timer: Timer = $SpawnTimer
 @onready var hud: CellHUD = $CanvasLayer/CellHUD
@@ -28,6 +30,8 @@ func _ready() -> void:
 	hud.evolve_requested.connect(_open_evolve_modal)
 	editor.closed.connect(_close_editor)
 	player.feedback_text.connect(_spawn_floating_text)
+	player.toxin_requested.connect(_on_toxin_requested)
+	GameState.evolution_ready.connect(_on_evolution_ready_sfx)
 	restart_btn.pressed.connect(_on_restart_pressed)
 	continue_btn.pressed.connect(_on_continue_pressed)
 
@@ -106,11 +110,23 @@ func _on_ai_defeated(world_pos: Vector2, was_predator: bool) -> void:
 	var dna_reward: int = 16 if was_predator else 10
 	var bio_reward: float = 16.0 if was_predator else 10.0
 	GameState.register_cell_defeated(dna_reward, bio_reward)
+	AudioManager.play_sfx(&"kill")
 	_spawn_floating_text("+%d ADN (Caza)" % dna_reward, world_pos, Color(1.0, 0.784, 0.216, 1.0))
 	var drops: int = 3 if was_predator else 2
 	for _i: int in drops:
 		var offset: Vector2 = Vector2(randf_range(-28.0, 28.0), randf_range(-28.0, 28.0))
 		_spawn_food(true, world_pos + offset)
+
+
+func _on_toxin_requested(world_pos: Vector2, level: int) -> void:
+	var cloud: ToxinCloud = TOXIN_CLOUD_SCENE.instantiate() as ToxinCloud
+	cloud.position = world_pos
+	cloud.toxin_level = level
+	effects_container.add_child(cloud)
+
+
+func _on_evolution_ready_sfx() -> void:
+	AudioManager.play_sfx(&"evolve_ready")
 
 
 func _random_point_away_from_player(min_dist: float) -> Vector2:

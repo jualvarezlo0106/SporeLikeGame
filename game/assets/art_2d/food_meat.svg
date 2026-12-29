@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <g id="food-meat">
+    <path d="M 12 24 C 14 10, 34 8, 46 16 C 56 23, 56 39, 44 48 C 32 56, 15 52, 11 40 C 9 34, 10 29, 12 24 Z" style="fill:#B85D38;stroke:#2B1E16;stroke-width:4;stroke-linejoin:round"/>
+    <path d="M 20 24 C 26 17, 37 18, 42 25" style="fill:none;stroke:#F2AA82;stroke-width:4;stroke-linecap:round"/>
+    <path d="M 21 38 C 28 43, 38 42, 43 35" style="fill:none;stroke:#E8D8B8;stroke-width:3;stroke-linecap:round"/>
+    <circle cx="28" cy="31" r="6" style="fill:#E8D8B8;stroke:#2B1E16;stroke-width:2.5"/>
+    <circle cx="28" cy="31" r="2.5" style="fill:#B85D38"/>
+  </g>
+</svg>

@@ -1,6 +1,9 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://ui/main_menu.gd" id="1_menu"]
+[ext_resource type="Texture2D" path="res://assets/art_2d/icon_diet_herb.svg" id="2_herb"]
+[ext_resource type="Texture2D" path="res://assets/art_2d/icon_diet_carn.svg" id="3_carn"]
+[ext_resource type="Texture2D" path="res://assets/art_2d/icon_diet_omni.svg" id="4_omni"]
 
 [node name="MainMenu" type="Control"]
 layout_mode = 3
@@ -45,7 +48,7 @@ horizontal_alignment = 1
 [node name="Subtitle" type="Label" parent="CenterContainer/Card/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 16
-text = "Fase 1 — Vertical Slice: Era Celular 2D"
+text = "Fase 1.2 — Era Celular 2D (SVG · Audio · Shaders)"
 horizontal_alignment = 1
 
 [node name="HSeparator" type="HSeparator" parent="CenterContainer/Card/VBox"]
@@ -64,25 +67,31 @@ alignment = 1
 
 [node name="HerbivoreButton" type="Button" parent="CenterContainer/Card/VBox/DietButtons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(150, 44)
+custom_minimum_size = Vector2(165, 48)
 layout_mode = 2
 toggle_mode = true
 text = "Herbívoro"
+icon = ExtResource("2_herb")
+expand_icon = true
 
 [node name="CarnivoreButton" type="Button" parent="CenterContainer/Card/VBox/DietButtons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(150, 44)
+custom_minimum_size = Vector2(165, 48)
 layout_mode = 2
 toggle_mode = true
 text = "Carnívoro"
+icon = ExtResource("3_carn")
+expand_icon = true
 
 [node name="OmnivoreButton" type="Button" parent="CenterContainer/Card/VBox/DietButtons"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(150, 44)
+custom_minimum_size = Vector2(165, 48)
 layout_mode = 2
 toggle_mode = true
 button_pressed = true
 text = "Omnívoro"
+icon = ExtResource("4_omni")
+expand_icon = true
 
 [node name="DietDescription" type="Label" parent="CenterContainer/Card/VBox"]
 unique_name_in_owner = true
@@ -95,7 +104,7 @@ autowrap_mode = 2
 [node name="ControlsHint" type="Label" parent="CenterContainer/Card/VBox"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 13
-text = "Controles: WASD / Flechas para nadar · Espacio / Shift para impulso · E / Tab para Editor Celular"
+text = "Controles: WASD / Flechas: Nadar · Espacio / Shift: Impulso · Q / Clic der: Toxina · E / Tab: Editor"
 horizontal_alignment = 1
 autowrap_mode = 2
 

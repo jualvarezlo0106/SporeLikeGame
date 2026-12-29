@@ -13,10 +13,12 @@ aliases:
 
 # Devlog — Fase 1: *Vertical Slice* de la Era Celular 2D
 
-> [!success] Estado: Jugable y verificado en **Godot 4.8-stable**
+> [!success] Estado: Fase 1.2 completada y verificada en **Godot 4.8-stable**
 > - **Proyecto Godot:** `game/project.godot`
-> - **Pruebas headless:** `28 passed, 0 failed` (`res://tests/test_era1_core.gd`)
-> - **Compilación de scripts:** `14 scripts checked, 0 broken`
+> - **Pruebas headless:** `48 passed, 0 failed` (`res://tests/test_era1_core.gd`)
+> - **Compilación de scripts:** `17 scripts checked, 0 broken`
+> - **Buses de audio:** `Master, SFX, Ambient` (`unknown bus references: 0`)
+> - **Shaders:** `Compiled 2 shaders` (0 `SHADER ERROR`)
 > - **Smoke runs:** `cell_world.tscn` y `main_menu.tscn` sin `SCRIPT ERROR` ni `ERROR:`
 >
 > Relacionados: [[00_Inicio_MOC]] · [[GDD_PROYECTO]] · [[godot4_documentacion]] · [[spore_mecanicas]] · [[era_celular_galeria]] · [[ui_paletas_galeria]]
@@ -74,16 +76,19 @@ flowchart TD
 
 ---
 
-## 3. Catálogo Inicial de Partes (`Resource .tres`)
+## 3. Catálogo de Partes (`Resource .tres` — 9 partes)
 
-| ID | Nombre | Categoría | Dieta | Coste ADN | Bonificaciones |
+| ID | Nombre | Categoría | Dieta | Coste ADN | Bonificaciones / Habilidades |
 | :--- | :--- | :--- | :--- | :---: | :--- |
 | `mouth_filter` | Boca de Filtro | Boca | Herbívoro | 10 | +5 Vel, +5 Salud |
 | `mouth_jaw` | Mandíbula Primitiva | Boca | Carnívoro | 15 | +10 Ataque |
 | `mouth_proboscis` | Probóscide Mixta | Boca | Omnívoro | 25 | +5 Salud, +5 Ataque |
 | `flagellum` | Flagelo Impulsor | Propulsión | — | 10 | +55 Vel, +1.5 Giro |
+| `jet_nozzle` | Chorro Propulsor | Propulsión | — | 20 | +35 Vel, +140 Impulso, -0.25s CD Impulso |
 | `spike` | Púas Quitinosas | Defensa / Ataque | — | 15 | +20 Salud, +14 Ataque |
+| `toxin_gland` | Glándula Tóxica | Defensa / Ataque | — | 20 | +10 Salud, **Nube Tóxica (`Q` / Clic der.)** |
 | `eyespot` | Ocelo Sensorial | Sensor | — | 10 | +12% Visión (zoom) |
+| `chemoreceptor` | Cilio Quimiorreceptor | Sensor | — | 15 | +8% Visión, **Guía hacia comida cercana** |
 
 > [!tip] Regla fiel a *Spore*
 > Combinar **Boca de Filtro** + **Mandíbula Primitiva** convierte automáticamente a la célula en **Omnívora**, y quitar cualquier parte (conservando al menos 1 boca) devuelve el **100% del ADN**.
@@ -92,21 +97,31 @@ flowchart TD
 
 ## 4. Controles y Cómo Ejecutar
 
-- **Controles:** `WASD` / `Flechas` (nadar) · `Espacio` / `Shift` (impulso) · `E` / `Tab` (abrir/cerrar Editor Celular).
+- **Controles:** `WASD` / `Flechas` (nadar) · `Espacio` / `Shift` (impulso) · `Q` / `Clic derecho` (Nube Tóxica si equipaste `Glándula Tóxica`) · `E` / `Tab` (abrir/cerrar Editor Celular).
 - **Abrir en el editor:** Abre Godot 4.8 y carga `c:\Proyectos\SporeLikeGame\game\project.godot` (escena principal: `res://ui/main_menu.tscn`).
-- **Ejecutar pruebas headless:**
+- **Ejecutar suite completa headless:**
   ```powershell
   $GODOT = "C:\Users\juanj\Downloads\Godot_v4.8-stable_win64.exe\Godot_v4.8-stable_win64_console.exe"
   & $GODOT --headless --path "c:\Proyectos\SporeLikeGame\game" --import
+  & $GODOT --headless --path "c:\Proyectos\SporeLikeGame\game" --script "c:\Proyectos\SporeLikeGame\.agents\skills\godot-gdscript\assets\check_scripts_compile.gd"
+  & $GODOT --headless --path "c:\Proyectos\SporeLikeGame\game" --script "c:\Proyectos\SporeLikeGame\.agents\skills\godot-audio\assets\check_audio_buses.gd"
+  & $GODOT --headless --path "c:\Proyectos\SporeLikeGame\game" --script res://tests/compile_shaders.gd
   & $GODOT --headless --path "c:\Proyectos\SporeLikeGame\game" --script res://tests/test_era1_core.gd
   ```
 
 ---
 
-## 5. Próxima Iteración (Fase 1.2 → Fase 2)
+## 5. Iteración 1.2 Completada
 
-- [ ] Reemplazar gráficos procedurales `_draw()` por sprites SVG/PNG entintados hechos en **Inkscape / Krita** usando [[era_celular_galeria]] como guía.
-- [ ] Añadir **SFX procedurales/editados** con `godot-audio` (comer, impulso, golpe, mutación, evolución).
-- [ ] Ampliar el catálogo con **Chorro Propulsor**, **Glándula Tóxica** y **Cilio Sensorial**.
-- [ ] Añadir shader `canvas_item` de burbujas/caústicas suaves en la sopa primordial.
-- [ ] Prototipar la **transición a la Era 2 (Criatura 3D)** con shader *Borderlands* (outlines por profundidad/normales).
+- [x] **Arte vectorial SVG** (`game/assets/art_2d/`): `food_plant.svg`, `food_meat.svg`, `toxin_cloud.svg`, `icon_dna.svg`, `icon_diet_herb.svg`, `icon_diet_carn.svg`, `icon_diet_omni.svg` con paleta oficial **Natural Taxonomy**.
+- [x] **Sistema de audio procedural (`godot-audio`)**: `default_bus_layout.tres` (`Master`, `SFX`, `Ambient`), autoload `AudioManager` con 8 SFX (`eat`, `dash`, `hit`, `kill`, `toxin`, `mutate`, `refund`, `evolve_ready`) + ambiente submarino en bucle y botón `Audio: ON/OFF` en el HUD.
+- [x] **Shaders 2D (`godot-shaders`)**: `primordial_soup.gdshader` (caústicas/corrientes animadas) y `organic_pulse.gdshader` (pulso luminoso en comida y toxina) + test `compile_shaders.gd`.
+- [x] **3 nuevas partes celulares y habilidades**: `jet_nozzle`, `toxin_gland` (`toxin_cloud.gd/.tscn` que daña y ralentiza `AICell`) y `chemoreceptor` (guía visual hacia la comida compatible más cercana).
+- [x] **Partículas de impulso**: `CPUParticles2D` (`DashParticles`) en `PlayerCell`.
+
+## 6. Siguiente Hito — Fase 2 (Era Criatura 3D)
+
+- [ ] Prototipar escena 3D en `game/src/era_creature/` usando el renderizador **Forward+**.
+- [ ] Implementar shader *Borderlands* 3D (`hint_depth_texture` + `hint_normal_roughness_texture` o *Inverted Hull* con tinta `#2B1E16`).
+- [ ] Conectar la evolución desde `EraCompleteModal` hacia la escena 3D pasando dieta y **Rasgo de Consecuencia**.
+- [ ] Crear primer modelo de criatura modular en **Blender** y exportarlo en `.glb` hacia `game/assets/models_3d/`.

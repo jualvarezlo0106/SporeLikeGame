@@ -249,6 +249,10 @@ func _recalculate() -> void:
 	var max_hp: float = BASE_HEALTH
 	var attack: float = BASE_ATTACK
 	var vision: float = BASE_VISION_BONUS
+	var dash_power: float = 0.0
+	var dash_cd_red: float = 0.0
+	var toxin_lvl: int = 0
+	var chemo_lvl: int = 0
 
 	for id: StringName in equipped_parts:
 		var part: CellPartData = PartCatalog.get_part(id)
@@ -259,6 +263,12 @@ func _recalculate() -> void:
 		max_hp += part.health_bonus
 		attack += part.attack_bonus
 		vision += part.vision_bonus
+		dash_power += part.dash_power_bonus
+		dash_cd_red += part.dash_cooldown_reduction
+		if part.grants_toxin:
+			toxin_lvl += 1
+		if part.grants_chemoreceptor:
+			chemo_lvl += 1
 		match part.diet_grant:
 			CellPartData.DietGrant.HERBIVORE:
 				has_herb = true
@@ -279,7 +289,11 @@ func _recalculate() -> void:
 		"turn_speed": turn,
 		"max_health": max_hp,
 		"attack": attack,
-		"vision_bonus": clampf(vision, 0.0, 0.45),
+		"vision_bonus": clampf(vision, 0.0, 0.55),
+		"dash_power_bonus": dash_power,
+		"dash_cooldown_reduction": clampf(dash_cd_red, 0.0, 0.72),
+		"toxin_level": toxin_lvl,
+		"chemoreceptor_level": chemo_lvl,
 		"diet": int(current_diet),
 		"scale": 1.0 + float(growth_stage - 1) * 0.16,
 	}

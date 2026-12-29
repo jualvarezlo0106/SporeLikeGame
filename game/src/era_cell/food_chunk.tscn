@@ -1,15 +1,29 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://src/era_cell/food_chunk.gd" id="1_food"]
+[ext_resource type="Texture2D" path="res://assets/art_2d/food_plant.svg" id="2_tex"]
+[ext_resource type="Shader" path="res://shaders/organic_pulse.gdshader" id="3_shd"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_food"]
+resource_local_to_scene = true
+shader = ExtResource("3_shd")
+shader_parameter/glow_color = Color(0.86, 1, 0.45, 1)
+shader_parameter/pulse_speed = 2.6
+shader_parameter/pulse_strength = 0.18
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_food"]
-radius = 14.0
+radius = 15.0
 
 [node name="FoodChunk" type="Area2D" groups=["food_chunks"]]
 collision_layer = 2
 collision_mask = 0
 monitoring = false
 script = ExtResource("1_food")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+material = SubResource("ShaderMaterial_food")
+scale = Vector2(0.58, 0.58)
+texture = ExtResource("2_tex")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_food")

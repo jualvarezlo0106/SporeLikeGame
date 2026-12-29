@@ -4,13 +4,20 @@ extends Control
 signal editor_requested()
 signal evolve_requested()
 
+const ICON_HERB: Texture2D = preload("res://assets/art_2d/icon_diet_herb.svg")
+const ICON_CARN: Texture2D = preload("res://assets/art_2d/icon_diet_carn.svg")
+const ICON_OMNI: Texture2D = preload("res://assets/art_2d/icon_diet_omni.svg")
+
 @onready var health_bar: ProgressBar = %HealthBar
 @onready var health_label: Label = %HealthLabel
 @onready var dna_label: Label = %DNALabel
+@onready var diet_icon: TextureRect = %DietIcon
 @onready var diet_label: Label = %DietLabel
 @onready var parts_count_label: Label = %PartsCountLabel
 @onready var biomass_bar: ProgressBar = %BiomassBar
 @onready var stage_label: Label = %StageLabel
+@onready var hint_label: Label = %HintLabel
+@onready var mute_btn: Button = %MuteButton
 @onready var editor_btn: Button = %EditorButton
 @onready var evolve_btn: Button = %EvolveButton
 
@@ -21,6 +28,7 @@ func _ready() -> void:
 
 	editor_btn.pressed.connect(func() -> void: editor_requested.emit())
 	evolve_btn.pressed.connect(func() -> void: evolve_requested.emit())
+	mute_btn.pressed.connect(_on_mute_pressed)
 
 	GameState.dna_changed.connect(_on_dna_changed)
 	GameState.biomass_changed.connect(_on_biomass_changed)
@@ -33,6 +41,7 @@ func _ready() -> void:
 	_on_biomass_changed(GameState.biomass, GameState.biomass_to_evolve, GameState.growth_stage)
 	_on_diet_changed(int(GameState.current_diet))
 	_on_parts_changed(GameState.equipped_parts)
+	_update_mute_label()
 	evolve_btn.disabled = not GameState.evolution_unlocked
 
 
@@ -57,10 +66,32 @@ func _on_diet_changed(diet: int) -> void:
 	var d_enum: GameState.DietType = diet as GameState.DietType
 	diet_label.text = "Dieta: %s" % GameState.get_diet_label(d_enum)
 	diet_label.add_theme_color_override("font_color", GameState.get_diet_color(d_enum).darkened(0.35))
+	match d_enum:
+		GameState.DietType.HERBIVORE:
+			diet_icon.texture = ICON_HERB
+		GameState.DietType.CARNIVORE:
+			diet_icon.texture = ICON_CARN
+		GameState.DietType.OMNIVORE:
+			diet_icon.texture = ICON_OMNI
 
 
 func _on_parts_changed(parts: Array[StringName]) -> void:
 	parts_count_label.text = "Partes: %d / %d" % [parts.size(), GameState.MAX_EQUIPPED_PARTS]
+	var stats: Dictionary = GameState.get_computed_stats()
+	var has_toxin: bool = int(stats.get("toxin_level", 0)) > 0
+	var hint: String = "WASD/Flechas: Nadar  ·  Espacio: Impulso  ·  E: Mutar"
+	if has_toxin:
+		hint += "  ·  Q: Nube Tóxica"
+	hint_label.text = hint
+
+
+func _on_mute_pressed() -> void:
+	AudioManager.set_muted(not AudioManager.is_muted())
+	_update_mute_label()
+
+
+func _update_mute_label() -> void:
+	mute_btn.text = "Audio: OFF" if AudioManager.is_muted() else "Audio: ON"
 
 
 func _on_biomass_changed(current: float, target: float, stage: int) -> void:

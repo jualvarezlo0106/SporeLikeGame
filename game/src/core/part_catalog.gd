@@ -5,8 +5,11 @@ const PART_RESOURCES: Array[CellPartData] = [
 	preload("res://resources/cell_parts/mouth_jaw.tres"),
 	preload("res://resources/cell_parts/mouth_proboscis.tres"),
 	preload("res://resources/cell_parts/flagellum.tres"),
+	preload("res://resources/cell_parts/jet_nozzle.tres"),
 	preload("res://resources/cell_parts/spike.tres"),
+	preload("res://resources/cell_parts/toxin_gland.tres"),
 	preload("res://resources/cell_parts/eyespot.tres"),
+	preload("res://resources/cell_parts/chemoreceptor.tres"),
 ]
 
 var _parts_by_id: Dictionary[StringName, CellPartData] = {}

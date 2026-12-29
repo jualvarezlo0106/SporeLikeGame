@@ -8,11 +8,11 @@
 
 ## Estado Actual del Proyecto
 
-- **Fase:** `Fase 1 — Desarrollo Activo (Vertical Slice Era Celular 2D)`
+- **Fase:** `Fase 1.2 Completada — Era Celular 2D (SVG · Audio · Shaders · 9 Partes)`
 - **Repositorio oficial:** [github.com/jualvarezlo0106/SporeLikeGame](https://github.com/jualvarezlo0106/SporeLikeGame.git) (rama `main`)
 - **Motor gráfico decidido:** **Godot 4.8-stable** (2D nativo + 3D Forward+/Vulkan, GDScript 2.0)
 - **Stack creativo:** **Blender** · **Krita** · **Inkscape** · **Obsidian**
-- **Estado jugable:** *Vertical Slice* de la **Era Celular 2D** operativo en `game/` (`28 passed, 0 failed` en pruebas headless). Ver [Devlog Fase 1](docs/devlog/Fase1_Era_Celular_2D.md).
+- **Estado jugable:** Era Celular 2D v1.2 operativa en `game/` (`48 passed, 0 failed`, 17 scripts OK, 2 shaders OK, 3 buses de audio OK). Ver [Devlog Fase 1](docs/devlog/Fase1_Era_Celular_2D.md).
 
 ---
 
@@ -33,11 +33,14 @@ c:\Proyectos\SporeLikeGame\
 │   └── referencias/                 # Godot 4, Spore, Ancestors, Borderlands + arte_ideas/
 └── game/                            # Proyecto Godot 4.8-stable (Era Celular 2D jugable + tests)
     ├── project.godot                # Configuración principal (escena: res://ui/main_menu.tscn)
-    ├── resources/cell_parts/        # 6 partes modulares (.tres)
-    ├── src/core/                    # Autoloads PartCatalog y GameState
-    ├── src/era_cell/                # Escenas/scripts 2D (célula, IA, comida, sopa, mundo)
+    ├── assets/art_2d/               # Iconos y sprites vectoriales SVG (paleta Natural Taxonomy)
+    ├── shaders/                     # Shaders 2D (primordial_soup, organic_pulse)
+    ├── default_bus_layout.tres      # Buses de audio: Master, SFX, Ambient
+    ├── resources/cell_parts/        # 9 partes modulares (.tres)
+    ├── src/core/                    # Autoloads PartCatalog, GameState y AudioManager
+    ├── src/era_cell/                # Escenas/scripts 2D (célula, IA, comida, toxina, mundo)
     ├── ui/                          # Tema Natural Taxonomy, menú, HUD y editor celular
-    └── tests/                       # Pruebas headless SceneTree (test_era1_core.gd)
+    └── tests/                       # Pruebas headless (test_era1_core.gd, compile_shaders.gd)
 ```
 
 ---
@@ -45,7 +48,7 @@ c:\Proyectos\SporeLikeGame\
 ## Cómo Probar el Juego (Era Celular 2D)
 
 1. Abre **Godot 4.8** e importa `c:\Proyectos\SporeLikeGame\game\project.godot`.
-2. Pulsa **Play (F5)**. Controles: `WASD` / `Flechas` (nadar), `Espacio` / `Shift` (impulso), `E` / `Tab` (Editor Celular con reembolso 100% ADN).
+2. Pulsa **Play (F5)**. Controles: `WASD` / `Flechas` (nadar), `Espacio` / `Shift` (impulso), `Q` / `Clic derecho` (Nube Tóxica si equipas `Glándula Tóxica`), `E` / `Tab` (Editor Celular con reembolso 100% ADN).
 3. Pruebas automatizadas headless:
    ```powershell
    $GODOT = "C:\Users\juanj\Downloads\Godot_v4.8-stable_win64.exe\Godot_v4.8-stable_win64_console.exe"

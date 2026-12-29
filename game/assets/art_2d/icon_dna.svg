@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
+  <g id="icon-dna">
+    <circle cx="24" cy="24" r="20" style="fill:#E8D8B8;stroke:#2B1E16;stroke-width:3"/>
+    <path d="M 14 12 C 20 20, 28 20, 34 12 M 14 36 C 20 28, 28 28, 34 36" style="fill:none;stroke:#2B1E16;stroke-width:4.5;stroke-linecap:round"/>
+    <path d="M 16 14 C 24 22, 24 26, 32 34" style="fill:none;stroke:#2B1E16;stroke-width:5.5;stroke-linecap:round"/>
+    <path d="M 16 14 C 24 22, 24 26, 32 34" style="fill:none;stroke:#FFC837;stroke-width:3;stroke-linecap:round"/>
+    <path d="M 32 14 C 24 22, 24 26, 16 34" style="fill:none;stroke:#2B1E16;stroke-width:5.5;stroke-linecap:round"/>
+    <path d="M 32 14 C 24 22, 24 26, 16 34" style="fill:none;stroke:#4A707A;stroke-width:3;stroke-linecap:round"/>
+    <line x1="18" y1="24" x2="30" y2="24" style="stroke:#2B1E16;stroke-width:3;stroke-linecap:round"/>
+  </g>
+</svg>

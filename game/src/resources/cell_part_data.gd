@@ -26,6 +26,10 @@ enum DietGrant {
 @export var health_bonus: float = 0.0
 @export var attack_bonus: float = 0.0
 @export var vision_bonus: float = 0.0
+@export var dash_power_bonus: float = 0.0
+@export var dash_cooldown_reduction: float = 0.0
+@export var grants_toxin: bool = false
+@export var grants_chemoreceptor: bool = false
 @export var accent_color: Color = Color(0.42, 0.557, 0.459, 1.0)
 
 

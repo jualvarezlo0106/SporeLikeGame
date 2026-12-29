@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CellPartData" format=3]
+
+[ext_resource type="Script" path="res://src/resources/cell_part_data.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"chemoreceptor"
+display_name = "Cilio Quimiorreceptor"
+description = "Detecta rastros químicos en el agua y señala la comida compatible más cercana."
+category = 3
+diet_grant = 0
+dna_cost = 15
+speed_bonus = 0.0
+turn_bonus = 0.0
+health_bonus = 0.0
+attack_bonus = 0.0
+vision_bonus = 0.08
+dash_power_bonus = 0.0
+dash_cooldown_reduction = 0.0
+grants_toxin = false
+grants_chemoreceptor = true
+accent_color = Color(1, 0.784, 0.216, 1)

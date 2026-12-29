@@ -10,10 +10,16 @@ const AMBER_COLOR: Color = Color(1.0, 0.784, 0.216, 1.0) # Amber Glow #FFC837
 @export var body_radius_x: float = 28.0
 @export var body_radius_y: float = 21.0
 @export var flagellum_count: int = 1
+@export var jet_count: int = 0
 @export var spike_count: int = 0
+@export var toxin_count: int = 0
 @export var eyespot_count: int = 1
+@export var chemoreceptor_count: int = 0
 @export var mouth_style: int = 0 # 0 = filter, 1 = jaw, 2 = proboscis
 @export var swim_speed_factor: float = 1.0
+
+var has_chemo_target: bool = false
+var chemo_target_local_angle: float = 0.0
 
 var _time: float = 0.0
 var _pulse_tween: Tween = null
@@ -27,8 +33,11 @@ func _process(delta: float) -> void:
 
 func apply_equipped_parts(parts: Array[StringName], diet: int) -> void:
 	var f_count: int = 0
+	var j_count: int = 0
 	var s_count: int = 0
+	var t_count: int = 0
 	var e_count: int = 0
+	var c_count: int = 0
 	var m_style: int = 0
 
 	var has_filter: bool = false
@@ -39,10 +48,16 @@ func apply_equipped_parts(parts: Array[StringName], diet: int) -> void:
 		match id:
 			&"flagellum":
 				f_count += 1
+			&"jet_nozzle":
+				j_count += 1
 			&"spike":
 				s_count += 1
+			&"toxin_gland":
+				t_count += 1
 			&"eyespot":
 				e_count += 1
+			&"chemoreceptor":
+				c_count += 1
 			&"mouth_filter":
 				has_filter = true
 			&"mouth_jaw":
@@ -58,8 +73,11 @@ func apply_equipped_parts(parts: Array[StringName], diet: int) -> void:
 		m_style = 0
 
 	flagellum_count = maxi(0, f_count)
+	jet_count = maxi(0, j_count)
 	spike_count = maxi(0, s_count)
+	toxin_count = maxi(0, t_count)
 	eyespot_count = maxi(1, 1 + e_count)
+	chemoreceptor_count = maxi(0, c_count)
 	mouth_style = m_style
 
 	match diet:
@@ -94,10 +112,14 @@ func play_hit_flash() -> void:
 
 func _draw() -> void:
 	_draw_flagella()
+	_draw_jets()
 	_draw_spikes()
 	_draw_body()
+	_draw_toxin_glands()
+	_draw_chemoreceptors()
 	_draw_mouth()
 	_draw_eyes()
+	_draw_chemo_indicator()
 
 
 func _draw_flagella() -> void:
@@ -153,6 +175,66 @@ func _draw_body() -> void:
 	var closed: PackedVector2Array = outer.duplicate()
 	closed.append(outer[0])
 	draw_polyline(closed, INK_COLOR, 4.0, true)
+
+
+func _draw_jets() -> void:
+	var total: int = mini(jet_count, 3)
+	for i: int in total:
+		var y_off: float = 0.0
+		if total > 1:
+			y_off = lerpf(-10.0, 10.0, float(i) / float(total - 1))
+		var nozzle: PackedVector2Array = PackedVector2Array([
+			Vector2(-body_radius_x + 4.0, y_off - 5.0),
+			Vector2(-body_radius_x - 13.0, y_off - 8.0),
+			Vector2(-body_radius_x - 13.0, y_off + 8.0),
+			Vector2(-body_radius_x + 4.0, y_off + 5.0),
+		])
+		draw_colored_polygon(nozzle, Color(0.29, 0.439, 0.478, 1.0))
+		var closed: PackedVector2Array = nozzle.duplicate()
+		closed.append(nozzle[0])
+		draw_polyline(closed, INK_COLOR, 2.8, true)
+
+
+func _draw_toxin_glands() -> void:
+	if toxin_count <= 0:
+		return
+	var glow_col: Color = Color(0.494, 0.851, 0.341, 0.92)
+	var pulse: float = 0.9 + sin(_time * 1.4) * 0.14
+	for side: int in [-1, 1]:
+		var p: Vector2 = Vector2(-10.0, float(side) * (body_radius_y - 3.0))
+		draw_circle(p, 7.2 * pulse, INK_COLOR)
+		draw_circle(p, 4.8 * pulse, glow_col)
+		draw_circle(p + Vector2(-1.2, -1.2), 1.8, Color(0.84, 1.0, 0.56, 0.9))
+
+
+func _draw_chemoreceptors() -> void:
+	if chemoreceptor_count <= 0:
+		return
+	var sway: float = sin(_time * 1.6) * 3.5
+	for side: int in [-1, 1]:
+		var s_f: float = float(side)
+		var base: Vector2 = Vector2(body_radius_x * 0.25, s_f * (body_radius_y - 2.0))
+		var mid: Vector2 = base + Vector2(9.0, s_f * 10.0 + sway * 0.5)
+		var tip: Vector2 = base + Vector2(18.0, s_f * 15.0 + sway)
+		var pts: PackedVector2Array = PackedVector2Array([base, mid, tip])
+		draw_polyline(pts, INK_COLOR, 5.0, true)
+		draw_polyline(pts, AMBER_COLOR, 2.2, true)
+		draw_circle(tip, 3.0, INK_COLOR)
+		draw_circle(tip, 1.7, AMBER_COLOR)
+
+
+func _draw_chemo_indicator() -> void:
+	if chemoreceptor_count <= 0 or not has_chemo_target:
+		return
+	var r: float = body_radius_x + 22.0
+	var a: float = chemo_target_local_angle
+	var tip: Vector2 = Vector2(cos(a) * (r + 8.0), sin(a) * (r + 8.0))
+	var left: Vector2 = Vector2(cos(a - 0.16) * r, sin(a - 0.16) * r)
+	var right: Vector2 = Vector2(cos(a + 0.16) * r, sin(a + 0.16) * r)
+	var tri: PackedVector2Array = PackedVector2Array([left, tip, right])
+	draw_colored_polygon(tri, AMBER_COLOR)
+	var closed: PackedVector2Array = PackedVector2Array([left, tip, right, left])
+	draw_polyline(closed, INK_COLOR, 2.2, true)
 
 
 func _draw_mouth() -> void:

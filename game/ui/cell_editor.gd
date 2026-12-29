@@ -92,16 +92,24 @@ func refresh() -> void:
 		equipped_list.add_child(row)
 
 	var stats: Dictionary = GameState.get_computed_stats()
+	var abilities: PackedStringArray = PackedStringArray()
+	if int(stats.get("toxin_level", 0)) > 0:
+		abilities.append("Toxina (Q) Nv.%d" % int(stats["toxin_level"]))
+	if int(stats.get("chemoreceptor_level", 0)) > 0:
+		abilities.append("Guía Química")
+	var ability_line: String = ("\nHabilidades: " + ", ".join(abilities)) if abilities.size() > 0 else ""
+
 	stats_label.text = (
 		"Dieta actual: %s\n" % GameState.get_diet_label()
 		+ "Rasgo proyectado: %s\n" % GameState.get_consequence_trait_label()
 		+ "Velocidad: %d  |  Salud máx: %d\n" % [int(roundf(stats["speed"])), int(roundf(stats["max_health"]))]
-		+ "Ataque: %d  |  Visión extra: +%d%%" % [int(roundf(stats["attack"])), int(roundf(float(stats["vision_bonus"]) * 100.0))]
+		+ "Ataque: %d  |  Visión extra: +%d%%%s" % [int(roundf(stats["attack"])), int(roundf(float(stats["vision_bonus"]) * 100.0)), ability_line]
 	)
 
 
 func _on_buy_pressed(part_id: StringName) -> void:
 	if GameState.buy_and_equip_part(part_id):
+		AudioManager.play_sfx(&"mutate")
 		status_label.text = "Mutación equipada."
 	else:
 		status_label.text = "No se pudo equipar (ADN insuficiente o ranuras llenas)."
@@ -109,6 +117,7 @@ func _on_buy_pressed(part_id: StringName) -> void:
 
 func _on_remove_pressed(part_id: StringName) -> void:
 	if GameState.remove_and_refund_part(part_id):
+		AudioManager.play_sfx(&"refund")
 		status_label.text = "Parte removida con reembolso del 100% de ADN."
 	else:
 		status_label.text = "No puedes quitar la última boca de tu célula."
@@ -124,4 +133,12 @@ func _format_bonuses(part: CellPartData) -> String:
 		chunks.append("+%d Ataque" % int(roundf(part.attack_bonus)))
 	if part.vision_bonus > 0.0:
 		chunks.append("+%d%% Visión" % int(roundf(part.vision_bonus * 100.0)))
+	if part.dash_power_bonus > 0.0:
+		chunks.append("+%d Impulso" % int(roundf(part.dash_power_bonus)))
+	if part.dash_cooldown_reduction > 0.0:
+		chunks.append("-%.2fs CD Impulso" % part.dash_cooldown_reduction)
+	if part.grants_toxin:
+		chunks.append("Habilidad: Toxina (Q)")
+	if part.grants_chemoreceptor:
+		chunks.append("Sensor: Guía de Comida")
 	return ", ".join(chunks) if chunks.size() > 0 else part.description

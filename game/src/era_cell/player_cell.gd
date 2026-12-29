@@ -4,11 +4,13 @@ extends CharacterBody2D
 signal health_changed(current: float, max_hp: float)
 signal died()
 signal feedback_text(text: String, world_pos: Vector2, color: Color)
+signal toxin_requested(world_pos: Vector2, level: int)
 
 @export var arena_radius: float = 1160.0
 @export var dash_speed_bonus: float = 340.0
 @export var dash_cooldown: float = 1.1
 @export var dash_duration: float = 0.22
+@export var toxin_cooldown: float = 2.8
 
 var max_health: float = 60.0
 var health: float = 60.0
@@ -16,16 +18,23 @@ var move_speed: float = 200.0
 var turn_speed: float = 8.0
 var attack_damage: float = 8.0
 var vision_bonus: float = 0.0
+var dash_power_bonus: float = 0.0
+var dash_cooldown_reduction: float = 0.0
+var toxin_level: int = 0
+var chemoreceptor_level: int = 0
 
 var _dash_timer: float = 0.0
 var _dash_cd_timer: float = 0.0
 var _dash_dir: Vector2 = Vector2.RIGHT
+var _toxin_cd_timer: float = 0.0
+var _chemo_timer: float = 0.0
 var _invuln_timer: float = 0.0
 
 @onready var visual: CellVisual = $CellVisual
 @onready var eat_area: Area2D = $EatArea
 @onready var combat_area: Area2D = $CombatArea
 @onready var camera: CellCamera = $CellCamera
+@onready var dash_particles: CPUParticles2D = $DashParticles
 
 
 func _ready() -> void:
@@ -50,6 +59,8 @@ func _physics_process(delta: float) -> void:
 		_dash_cd_timer = maxf(0.0, _dash_cd_timer - delta)
 	if _dash_timer > 0.0:
 		_dash_timer = maxf(0.0, _dash_timer - delta)
+	if _toxin_cd_timer > 0.0:
+		_toxin_cd_timer = maxf(0.0, _toxin_cd_timer - delta)
 	if _invuln_timer > 0.0:
 		_invuln_timer = maxf(0.0, _invuln_timer - delta)
 
@@ -57,12 +68,23 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed(&"dash") and _dash_cd_timer <= 0.0:
 		_dash_dir = input_dir if input_dir.length_squared() > 0.01 else Vector2.from_angle(rotation)
 		_dash_timer = dash_duration
-		_dash_cd_timer = dash_cooldown
+		_dash_cd_timer = maxf(0.35, dash_cooldown - dash_cooldown_reduction)
 		visual.play_eat_pulse()
+		AudioManager.play_sfx(&"dash")
+		if dash_particles != null:
+			dash_particles.restart()
+			dash_particles.emitting = true
+
+	if Input.is_action_just_pressed(&"use_toxin") and toxin_level > 0 and _toxin_cd_timer <= 0.0:
+		_toxin_cd_timer = toxin_cooldown
+		toxin_requested.emit(global_position, toxin_level)
+		AudioManager.play_sfx(&"toxin")
+		visual.play_eat_pulse()
+		feedback_text.emit("¡Nube Tóxica!", global_position, Color(0.55, 0.92, 0.38, 1.0))
 
 	var target_velocity: Vector2 = input_dir * move_speed
 	if _dash_timer > 0.0:
-		target_velocity = _dash_dir * (move_speed + dash_speed_bonus)
+		target_velocity = _dash_dir * (move_speed + dash_speed_bonus + dash_power_bonus)
 
 	var accel_rate: float = 12.0 if _dash_timer > 0.0 else 7.5
 	velocity = velocity.lerp(target_velocity, 1.0 - exp(-accel_rate * delta))
@@ -82,6 +104,15 @@ func _physics_process(delta: float) -> void:
 
 	visual.swim_speed_factor = clampf(velocity.length() / maxf(1.0, move_speed), 0.15, 2.0)
 
+	# Guía química hacia la comida compatible más cercana
+	if chemoreceptor_level > 0:
+		_chemo_timer -= delta
+		if _chemo_timer <= 0.0:
+			_chemo_timer = 0.2
+			_update_chemoreceptor_guide()
+	else:
+		visual.has_chemo_target = false
+
 
 func take_damage(amount: float, knock_dir: Vector2) -> void:
 	if _invuln_timer > 0.0:
@@ -90,6 +121,7 @@ func take_damage(amount: float, knock_dir: Vector2) -> void:
 	_invuln_timer = 0.65
 	velocity += knock_dir * 220.0
 	visual.play_hit_flash()
+	AudioManager.play_sfx(&"hit")
 	if camera != null:
 		camera.add_trauma(0.35)
 	health_changed.emit(health, max_health)
@@ -128,6 +160,7 @@ func _on_eat_area_entered(area: Area2D) -> void:
 	health = minf(max_health, health + 4.0)
 	health_changed.emit(health, max_health)
 	visual.play_eat_pulse()
+	AudioManager.play_sfx(&"eat")
 	if camera != null:
 		camera.add_trauma(0.08)
 	feedback_text.emit("+%d ADN" % dna_val, global_position, Color(1.0, 0.784, 0.216, 1.0))
@@ -174,6 +207,10 @@ func _apply_stats(stats: Dictionary, reset_hp: bool) -> void:
 	health = max_health if reset_hp else clampf(max_health * hp_ratio, 1.0, max_health)
 	attack_damage = stats.get("attack", 8.0)
 	vision_bonus = stats.get("vision_bonus", 0.0)
+	dash_power_bonus = stats.get("dash_power_bonus", 0.0)
+	dash_cooldown_reduction = stats.get("dash_cooldown_reduction", 0.0)
+	toxin_level = int(stats.get("toxin_level", 0))
+	chemoreceptor_level = int(stats.get("chemoreceptor_level", 0))
 
 	var body_scale: float = stats.get("scale", 1.0)
 	scale = Vector2(body_scale, body_scale)
@@ -182,3 +219,24 @@ func _apply_stats(stats: Dictionary, reset_hp: bool) -> void:
 		var base_zoom: float = 1.08 - (body_scale - 1.0) * 0.35 - vision_bonus
 		camera.set_target_zoom(base_zoom)
 	health_changed.emit(health, max_health)
+
+
+func _update_chemoreceptor_guide() -> void:
+	var best_dist_sq: float = 700.0 * 700.0 + float(chemoreceptor_level - 1) * 200.0 * 200.0
+	var best_pos: Vector2 = Vector2.ZERO
+	var found: bool = false
+	for node: Node in get_tree().get_nodes_in_group("food_chunks"):
+		if node is FoodChunk:
+			var fc: FoodChunk = node as FoodChunk
+			var allowed: bool = GameState.can_eat_meat() if fc.is_meat else GameState.can_eat_plant()
+			if not allowed:
+				continue
+			var d_sq: float = global_position.distance_squared_to(fc.global_position)
+			if d_sq > 45.0 * 45.0 and d_sq < best_dist_sq:
+				best_dist_sq = d_sq
+				best_pos = fc.global_position
+				found = true
+	visual.has_chemo_target = found
+	if found:
+		var world_angle: float = (best_pos - global_position).angle()
+		visual.chemo_target_local_angle = wrapf(world_angle - rotation, -PI, PI)

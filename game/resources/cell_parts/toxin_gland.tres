@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CellPartData" format=3]
+
+[ext_resource type="Script" path="res://src/resources/cell_part_data.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"toxin_gland"
+display_name = "Glándula Tóxica"
+description = "Permite liberar una nube tóxica (Q / Clic derecho) que daña y ralentiza depredadores."
+category = 2
+diet_grant = 0
+dna_cost = 20
+speed_bonus = 0.0
+turn_bonus = 0.0
+health_bonus = 10.0
+attack_bonus = 0.0
+vision_bonus = 0.0
+dash_power_bonus = 0.0
+dash_cooldown_reduction = 0.0
+grants_toxin = true
+grants_chemoreceptor = false
+accent_color = Color(0.494, 0.851, 0.341, 1)

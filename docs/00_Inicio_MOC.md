@@ -13,7 +13,7 @@ aliases:
 # 🧬 SporeLikeGame — Mapa de Contenido (MOC)
 
 > [!success] Estado del Proyecto
-> - **Fase:** `Fase 1 — Desarrollo Activo (Vertical Slice Era Celular 2D)`
+> - **Fase:** `Fase 1.2 Completada — Era Celular 2D pulida (lista para Fase 2 3D)`
 > - **Motor gráfico decidido:** **Godot 4.8-stable** (2D nativo + 3D Forward+/Vulkan)
 > - **Stack creativo:** **Blender** · **Krita** · **Inkscape** · **Obsidian**
 > - **Estilo visual:** *Cartoon* / novela gráfica con líneas marcadas y colores vívidos (inspirado en *Borderlands*)
@@ -26,7 +26,7 @@ aliases:
 
 ## 🛠️ Desarrollo / Devlog
 
-- [[Fase1_Era_Celular_2D|Fase 1 — Vertical Slice: Era Celular 2D]] — Proyecto `game/` en **Godot 4.8-stable**, arquitectura de autoloads/escenas, capas físicas, catálogo de 6 partes `.tres`, pruebas headless (`28 passed, 0 failed`) y próximos pasos.
+- [[Fase1_Era_Celular_2D|Fase 1 — Vertical Slice: Era Celular 2D (v1.2)]] — Proyecto `game/` en **Godot 4.8-stable**, 9 partes `.tres`, SVGs, audio procedural (`Master`/`SFX`/`Ambient`), shaders `canvas_item`, nube tóxica (`Q`), guía química y suite completa (`48 passed, 0 failed`).
 
 ## 📋 Documentación Principal
 
@@ -68,5 +68,5 @@ Las skills ejecutables y guías de los agentes viven en la raíz del repositorio
 - [x] Recopilar y organizar las 30 referencias visuales + 5 entornos generados con Nano Banana en [[arte_ideas/README|arte_ideas/]].
 - [x] Configurar repositorio Git en GitHub y política de commits/push ([[FLUJO_GIT_Y_COMMITS]]).
 - [x] Inicializar `game/` con **Godot 4.8-stable** y completar el *Vertical Slice* jugable de la **Era Celular 2D** (ver [[Fase1_Era_Celular_2D]]).
-- [ ] Fase 1.2: arte SVG/PNG (**Inkscape/Krita**), audio SFX y nuevas partes celulares.
+- [x] Fase 1.2: arte SVG (`game/assets/art_2d/`), audio SFX + ambiente con buses (`AudioManager`), shaders 2D, partículas de impulso y 3 nuevas partes celulares (ver [[Fase1_Era_Celular_2D]]).
 - [ ] Fase 2: prototipar escena 3D de Criatura con shader estilo *Borderlands* y modelos de **Blender**.
