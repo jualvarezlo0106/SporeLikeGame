@@ -16,6 +16,7 @@ const ICON_OMNI: Texture2D = preload("res://assets/art_2d/icon_diet_omni.svg")
 @onready var parts_count_label: Label = %PartsCountLabel
 @onready var biomass_bar: ProgressBar = %BiomassBar
 @onready var stage_label: Label = %StageLabel
+@onready var biome_label: Label = %BiomeLabel
 @onready var hint_label: Label = %HintLabel
 @onready var mute_btn: Button = %MuteButton
 @onready var editor_btn: Button = %EditorButton
@@ -34,6 +35,7 @@ func _ready() -> void:
 	GameState.biomass_changed.connect(_on_biomass_changed)
 	GameState.diet_changed.connect(_on_diet_changed)
 	GameState.parts_changed.connect(_on_parts_changed)
+	GameState.scale_tier_changed.connect(_on_scale_tier_changed)
 	GameState.evolution_ready.connect(_on_evolution_ready)
 
 	call_deferred("_bind_player")
@@ -75,14 +77,24 @@ func _on_diet_changed(diet: int) -> void:
 			diet_icon.texture = ICON_OMNI
 
 
+func set_biome_name(biome_name: String) -> void:
+	if biome_label != null:
+		biome_label.text = "Ambiente: %s" % biome_name
+
+
 func _on_parts_changed(parts: Array[StringName]) -> void:
-	parts_count_label.text = "Partes: %d / %d" % [parts.size(), GameState.MAX_EQUIPPED_PARTS]
+	parts_count_label.text = "Partes: %d / %d  ·  Escala x%.2f" % [parts.size(), GameState.get_max_equipped_parts(), GameState.organism_scale]
 	var stats: Dictionary = GameState.get_computed_stats()
 	var has_toxin: bool = int(stats.get("toxin_level", 0)) > 0
 	var hint: String = "WASD/Flechas: Nadar  ·  Espacio: Impulso  ·  E: Mutar"
 	if has_toxin:
 		hint += "  ·  Q: Nube Tóxica"
 	hint_label.text = hint
+
+
+func _on_scale_tier_changed(_new_tier: int, _new_scale: float) -> void:
+	_on_parts_changed(GameState.equipped_parts)
+	_on_biomass_changed(GameState.biomass, GameState.biomass_to_evolve, GameState.growth_stage)
 
 
 func _on_mute_pressed() -> void:
@@ -98,7 +110,9 @@ func _on_biomass_changed(current: float, target: float, stage: int) -> void:
 	biomass_bar.max_value = maxf(1.0, target)
 	biomass_bar.value = current
 	var pct: int = int(roundf((current / maxf(1.0, target)) * 100.0))
-	stage_label.text = "Complejidad: %d%%  (Estadio %d/3)" % [pct, stage]
+	stage_label.text = "Complejidad: %d%%  ·  Estrato %d/%d  (x%.2f)" % [pct, GameState.scale_tier, GameState.MAX_SCALE_TIER, GameState.organism_scale]
+	if parts_count_label != null:
+		parts_count_label.text = "Partes: %d / %d  ·  Estadio %d/3" % [GameState.equipped_parts.size(), GameState.get_max_equipped_parts(), stage]
 
 
 func _on_evolution_ready() -> void:

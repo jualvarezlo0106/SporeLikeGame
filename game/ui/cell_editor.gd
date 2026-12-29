@@ -32,11 +32,14 @@ func open_editor() -> void:
 
 
 func refresh() -> void:
-	dna_label.text = "ADN disponible: %d  |  Ranuras: %d / %d" % [
+	dna_label.text = "ADN: %d  |  Estrato %d/5 (x%.2f)  |  Ranuras: %d / %d" % [
 		GameState.dna_points,
+		GameState.scale_tier,
+		GameState.organism_scale,
 		GameState.equipped_parts.size(),
-		GameState.MAX_EQUIPPED_PARTS,
+		GameState.get_max_equipped_parts(),
 	]
+	close_btn.text = "¡Mutar y Emerger!" if GameState.did_mutate_in_editor_session() else "Volver al Océano"
 
 	for child: Node in catalog_list.get_children():
 		child.queue_free()
@@ -55,10 +58,11 @@ func refresh() -> void:
 		info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		row.add_child(info)
 
+		var eff_cost: int = GameState.get_part_effective_cost(part.id)
 		var buy_btn: Button = Button.new()
 		buy_btn.custom_minimum_size = Vector2(126, 38)
-		buy_btn.text = "Añadir (-%d)" % part.dna_cost
-		var can_buy: bool = GameState.can_afford(part.dna_cost) and GameState.equipped_parts.size() < GameState.MAX_EQUIPPED_PARTS
+		buy_btn.text = "Añadir (-%d)" % eff_cost
+		var can_buy: bool = GameState.can_afford(eff_cost) and GameState.equipped_parts.size() < GameState.get_max_equipped_parts()
 		buy_btn.disabled = not can_buy
 		buy_btn.pressed.connect(_on_buy_pressed.bind(part.id))
 		row.add_child(buy_btn)
@@ -82,9 +86,10 @@ func refresh() -> void:
 		info.add_theme_font_size_override("font_size", 14)
 		row.add_child(info)
 
+		var refund_amt: int = GameState.get_last_paid_cost(part_id)
 		var remove_btn: Button = Button.new()
 		remove_btn.custom_minimum_size = Vector2(138, 34)
-		remove_btn.text = "Quitar (+%d ADN)" % part.dna_cost
+		remove_btn.text = "Quitar (+%d ADN)" % refund_amt
 		var is_last_mouth: bool = part.category == CellPartData.PartCategory.MOUTH and GameState.count_equipped_mouths() <= 1
 		remove_btn.disabled = is_last_mouth
 		remove_btn.pressed.connect(_on_remove_pressed.bind(part_id))

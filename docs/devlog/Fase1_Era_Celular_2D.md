@@ -13,10 +13,10 @@ aliases:
 
 # Devlog — Fase 1: *Vertical Slice* de la Era Celular 2D
 
-> [!success] Estado: Fase 1.2 completada y verificada en **Godot 4.8-stable**
+> [!success] Estado: Fase 1 Completada (v1.3) y verificada en **Godot 4.8-stable**
 > - **Proyecto Godot:** `game/project.godot`
-> - **Pruebas headless:** `48 passed, 0 failed` (`res://tests/test_era1_core.gd`)
-> - **Compilación de scripts:** `17 scripts checked, 0 broken`
+> - **Pruebas headless:** `77 passed, 0 failed` (`res://tests/test_era1_core.gd`)
+> - **Compilación de scripts:** `18 scripts checked, 0 broken`
 > - **Buses de audio:** `Master, SFX, Ambient` (`unknown bus references: 0`)
 > - **Shaders:** `Compiled 2 shaders` (0 `SHADER ERROR`)
 > - **Smoke runs:** `cell_world.tscn` y `main_menu.tscn` sin `SCRIPT ERROR` ni `ERROR:`
@@ -56,7 +56,8 @@ flowchart TD
   - `src/core/part_catalog.gd` — Autoload de catálogo (`preload`).
   - `src/core/game_state.gd` — Autoload de estado evolutivo, señales tipadas, dieta dinámica, reembolso 100% ADN y cálculo de rasgo de consecuencia (Verde/Azul/Rojo).
 - **Era Celular 2D (`src/era_cell/`):**
-  - `food_chunk.gd/.tscn`, `cell_visual.gd`, `cell_camera.gd`, `soup_background.gd`, `player_cell.gd/.tscn`, `ai_cell.gd/.tscn`, `cell_world.gd/.tscn`.
+  - `microbial_world_gen.gd` — Generador procedural infinito determinista por semilla (`FastNoiseLite` dual: temperatura + nutrientes) con 4 biomas y datos separados del render.
+  - `food_chunk.gd/.tscn`, `cell_visual.gd`, `cell_camera.gd`, `soup_background.gd` (props entintados por bioma + parallax con culling), `player_cell.gd/.tscn` (movimiento infinito + ceremonia de mutación), `ai_cell.gd/.tscn` (FSM + estratos), `toxin_cloud.gd/.tscn`, `cell_world.gd/.tscn` (streaming de chunks `3x3`/`5x5`).
 - **UI (`ui/`):**
   - `main_menu.gd/.tscn`, `cell_hud.gd/.tscn`, `cell_editor.gd/.tscn`.
 - **Pruebas:**
@@ -119,7 +120,35 @@ flowchart TD
 - [x] **3 nuevas partes celulares y habilidades**: `jet_nozzle`, `toxin_gland` (`toxin_cloud.gd/.tscn` que daña y ralentiza `AICell`) y `chemoreceptor` (guía visual hacia la comida compatible más cercana).
 - [x] **Partículas de impulso**: `CPUParticles2D` (`DashParticles`) en `PlayerCell`.
 
-## 6. Siguiente Hito — Fase 2 (Era Criatura 3D)
+## 6. Iteración 1.3 Completada — Mundo Infinito, Biomas, Escala y Estratos
+
+- [x] **Océano microbiano infinito y determinista (`microbial_world_gen.gd` + `cell_world.gd`)**:
+  - Eliminado el muro circular fijo (`arena_radius`).
+  - Streaming dinámico por chunks (`base_chunk_size = 920 px`, ventana `3x3` / `5x5` en estratos altos y descarga automática al alejarse).
+  - Barrido automatizado de **200 semillas**: `0` fallos de determinismo, alta diversidad y los 4 biomas verificados.
+- [x] **4 Ambientes microbianos con transición cromática continua (`primordial_soup.gdshader` en coordenadas de mundo + `soup_background.gd`)**:
+
+| Bioma | Paleta | Rasgos artísticos en el fondo | Perfil ecológico |
+| :--- | :--- | :--- | :--- |
+| **Arrecife de Algas Luminosas** | Turquesa / `#6B8E75` / verde lima | Anillos coralinos y frondas entintadas | Abundancia vegetal (78% flora) |
+| **Fumarolas Minerales** | Volcánico / `#B85D38` / `#FFC837` | Chimeneas terracota con achurado y brillo ámbar | Más depredadores y carne (56%), ADN x1.20 |
+| **Abismo Bioluminiscente** | Índigo / `#6E4B9E` / cian brillante | Redes orgánicas/miceliales con nodos brillantes | Comida rica en ADN (x1.35) |
+| **Corrientes de Detritos** | `#4A707A` / `#E8D8B8` / tinta nogal | Microfósiles en espiral y líneas de corriente cómic | Ecosistema equilibrado |
+
+- [x] **Crecimiento continuo y ceremonia de mutación (`game_state.gd` + `player_cell.gd`)**:
+  - El organismo escala continuamente (`organism_scale`, `TIER_SCALE_STEP = 1.38`) al ganar biomasa y añadir mutaciones, y los costes de ADN de las partes aumentan gradualmente en estratos superiores (`1.0 + 0.28 * (tier - 1)`), manteniendo **reembolso exacto del 100%** del valor pagado.
+  - Al confirmar mutaciones en el editor (**«¡Mutar y Emerger!»**), la célula **se sumerge y desaparece girando** (`mutation_submerged`), actualiza el ecosistema/cámara/morfología, y **reaparece más grande** con rebote elástico y burbujas.
+- [x] **Ecología paulatina por estratos (Tiers 1 a 5)**:
+
+| Diferencia (`entidad - jugador`) | Interacción y lectura visual |
+| :---: | :--- |
+| `<= -2` | Microfauna/comida irrelevante: semitransparente en el fondo, sin colisión ni ADN. |
+| `-1` | Menor: aún comestible o cazable, pero rinde menos (**35% ADN / 25% biomasa**) y las células IA huyen. |
+| `0` | Ecosistema par: recompensa y peligro al **100%**. |
+| `+1` | Gigante recién desbloqueado: comida rechazada con rebote (`¡Muy grande!`), depredadores muy peligrosos. |
+| `>= +2` | Silueta abisal profunda aún no interactuable. |
+
+## 7. Siguiente Hito — Fase 2 (Era Criatura 3D)
 
 - [ ] Prototipar escena 3D en `game/src/era_creature/` usando el renderizador **Forward+**.
 - [ ] Implementar shader *Borderlands* 3D (`hint_depth_texture` + `hint_normal_roughness_texture` o *Inverted Hull* con tinta `#2B1E16`).

@@ -8,11 +8,11 @@
 
 ## Estado Actual del Proyecto
 
-- **Fase:** `Fase 1.2 Completada — Era Celular 2D (SVG · Audio · Shaders · 9 Partes)`
+- **Fase:** `Fase 1 Completada — Era Celular 2D v1.3 (Mundo Infinito · 4 Biomas · 5 Estratos)`
 - **Repositorio oficial:** [github.com/jualvarezlo0106/SporeLikeGame](https://github.com/jualvarezlo0106/SporeLikeGame.git) (rama `main`)
 - **Motor gráfico decidido:** **Godot 4.8-stable** (2D nativo + 3D Forward+/Vulkan, GDScript 2.0)
 - **Stack creativo:** **Blender** · **Krita** · **Inkscape** · **Obsidian**
-- **Estado jugable:** Era Celular 2D v1.2 operativa en `game/` (`48 passed, 0 failed`, 17 scripts OK, 2 shaders OK, 3 buses de audio OK). Ver [Devlog Fase 1](docs/devlog/Fase1_Era_Celular_2D.md).
+- **Estado jugable:** Era Celular 2D v1.3 completa en `game/` (`77 passed, 0 failed`, 18 scripts OK, 2 shaders OK, 3 buses de audio OK, sweep de 200 semillas OK). Ver [Devlog Fase 1](docs/devlog/Fase1_Era_Celular_2D.md).
 
 ---
 
@@ -38,7 +38,7 @@ c:\Proyectos\SporeLikeGame\
     ├── default_bus_layout.tres      # Buses de audio: Master, SFX, Ambient
     ├── resources/cell_parts/        # 9 partes modulares (.tres)
     ├── src/core/                    # Autoloads PartCatalog, GameState y AudioManager
-    ├── src/era_cell/                # Escenas/scripts 2D (célula, IA, comida, toxina, mundo)
+    ├── src/era_cell/                # Mundo infinito procedural, biomas, estratos, célula, IA, toxina
     ├── ui/                          # Tema Natural Taxonomy, menú, HUD y editor celular
     └── tests/                       # Pruebas headless (test_era1_core.gd, compile_shaders.gd)
 ```

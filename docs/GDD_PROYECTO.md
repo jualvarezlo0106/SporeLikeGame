@@ -49,18 +49,18 @@ flowchart LR
 ### Era 1: Microbiana / Celular (2D)
 *Inspiración directa: Etapa Celular de Spore.*
 
-- **Perspectiva y mundo:** Vista superior (*top-down*) 2D en una sopa primordial colorida con capas de profundidad por paralaje (plancton lejano, partículas flotantes, burbujas, corrientes).
+- **Perspectiva y mundo:** Océano primordial **2D infinito y procedural por chunks** con **4 ambientes diferenciados** que cambian al explorar (*Arrecife de Algas Luminosas*, *Fumarolas Minerales*, *Abismo Bioluminiscente* y *Corrientes de Detritos*), caústicas en coordenadas de mundo y arte entintado con la paleta oficial **Natural Taxonomy**.
 - **Dieta y especialización temprana:**
   - **Herbívoro:** Se alimenta de algas/flora microscópica (bocas de filtro o probóscide). Mayor tendencia a rasgos pacíficos/defensivos.
   - **Carnívoro:** Caza otras células o consume materia orgánica animal (mandíbulas, púas, veneno). Mayor agresividad y daño.
   - **Omnívoro:** Consume ambos tipos de alimento; ofrece máxima adaptabilidad y flexibilidad.
   - *Variantes futuras opcionales:* Filtrador / carroñero / fotosintético para ampliar rutas evolutivas.
-- **Sistema de puntos (Puntos de ADN):**
-  - Al comer, sobrevivir a depredadores o explorar nichos distintos se obtienen **Puntos de ADN**.
-  - Una barra de **Complejidad / Biomasa** marca el progreso hacia la siguiente mutación.
-- **Reproducción y Editor Celular Modular:**
-  - Al llenar el umbral de crecimiento o encontrar un compañero/espora compatible, el jugador entra al **Editor Celular** para gastar ADN.
-  - Partes básicas iniciales: *flagelos / cilios* (velocidad y giro), *bocas* (tipo de dieta), *púas / caparazón* (ataque/defensa), *toxinas / propulsión* (huida o caza), *ojos primitivos / quimiorreceptores* (alcance visual y detección de comida).
+- **Sistema de puntos (Puntos de ADN) y escala paulatina (Estratos 1 a 5):**
+  - Al comer, sobrevivir a depredadores o explorar biomas ricos se obtienen **Puntos de ADN** y **biomasa**.
+  - Conforme el organismo **crece y muta**, avanza paulatinamente entre **5 estratos de escala**: los organismos/alimentos más pequeños pierden valor (menos ADN) hasta volverse fondo irrelevante, mientras se desbloquea la interacción con criaturas y nutrientes más grandes y aumenta el coste en ADN de las siguientes mutaciones.
+- **Reproducción y Editor Celular Modular (con ceremonia de mutación):**
+  - Al abrir el **Editor Celular** se invierte ADN en partes (*flagelos, chorro propulsor, bocas, púas, glándula tóxica `Q`, ocelos y cilio quimiorreceptor*) con reembolso exacto del 100% al experimentar.
+  - Al confirmar nuevas mutaciones, el organismo **desaparece sumergiéndose** y **vuelve a aparecer más grande** con su nueva morfología mientras la cámara y el ecosistema se reajustan a su nueva escala.
 - **Condición de salto a Era 2:** Alcanzar un nivel crítico de complejidad, tamaño y desarrollar un **sistema nervioso / ganglio central primitivo**. Una secuencia de transición muestra la emergencia desde el agua hacia la costa en 3D.
 
 ---

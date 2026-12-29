@@ -17,6 +17,10 @@ func _initialize() -> void:
 		"test_gamestate_evolution_trigger",
 		"test_audio_manager_and_buses",
 		"test_toxin_cloud_damages_and_slows",
+		"test_procedural_world_seed_sweep",
+		"test_infinite_movement_and_chunk_streaming",
+		"test_progressive_scale_and_mutation_emergence",
+		"test_stratum_ecology_filtering",
 		"test_player_movement_and_eating",
 		"test_ui_layout_and_focus",
 	]:
@@ -87,11 +91,15 @@ func test_audio_manager_and_buses() -> bool:
 
 
 func test_toxin_cloud_damages_and_slows() -> bool:
+	var gs: Node = root.get_node("GameState")
+	gs.start_new_run(gs.DietType.OMNIVORE)
+
 	var holder: Node2D = Node2D.new()
 	root.add_child(holder)
 
 	var ai: CharacterBody2D = (load("res://src/era_cell/ai_cell.tscn") as PackedScene).instantiate() as CharacterBody2D
 	ai.position = Vector2(20.0, 0.0)
+	ai.set("cell_tier", 1)
 	holder.add_child(ai)
 	ai.set("max_health", 100.0)
 	ai.set("health", 100.0)
@@ -163,6 +171,158 @@ func test_gamestate_evolution_trigger() -> bool:
 	return true
 
 
+func test_procedural_world_seed_sweep() -> bool:
+	var gen_script: Script = load("res://src/era_cell/microbial_world_gen.gd") as Script
+	var det_failures: int = 0
+	var distinct_hashes: Dictionary[String, bool] = {}
+
+	for seed_val: int in range(200):
+		var g1: RefCounted = gen_script.new(seed_val)
+		var g2: RefCounted = gen_script.new(seed_val)
+		var c1: Dictionary = g1.call("generate_chunk_data", 2, -1, 920.0, 2)
+		var c2: Dictionary = g2.call("generate_chunk_data", 2, -1, 920.0, 2)
+		var s1: String = JSON.stringify(c1)
+		var s2: String = JSON.stringify(c2)
+		if s1 != s2:
+			det_failures += 1
+		distinct_hashes[s1.sha1_text()] = true
+
+	assert_eq(det_failures, 0, "200-seed sweep is 100% deterministic")
+	assert_true(distinct_hashes.size() >= 195, "200 seeds produce diverse chunks (%d distinct)" % distinct_hashes.size())
+
+	# Verificar que los 4 biomas aparecen al recorrer el mundo
+	var g_biomes: RefCounted = gen_script.new(133701)
+	var seen_biomes: Dictionary[int, bool] = {}
+	for x: int in range(-8, 9):
+		for y: int in range(-8, 9):
+			var b: int = int(g_biomes.call("get_biome_at", Vector2(float(x) * 900.0, float(y) * 900.0)))
+			seen_biomes[b] = true
+	assert_eq(seen_biomes.size(), 4, "all 4 microbial biomes reachable in infinite world")
+	return true
+
+
+func test_infinite_movement_and_chunk_streaming() -> bool:
+	var gs: Node = root.get_node("GameState")
+	gs.start_new_run(gs.DietType.OMNIVORE)
+
+	var world: Node2D = (load("res://src/era_cell/cell_world.tscn") as PackedScene).instantiate() as Node2D
+	root.add_child(world)
+	await process_frame
+	await physics_frame
+
+	var initial_chunks: int = int(world.call("get_loaded_chunk_count"))
+	assert_true(initial_chunks >= 9, "initial 3x3 chunk window loaded (%d)" % initial_chunks)
+
+	var player: CharacterBody2D = world.get_node("PlayerCell") as CharacterBody2D
+	# Mover más allá del antiguo muro circular (1200 px)
+	player.position = Vector2(2800.0, 0.0)
+	Input.action_press(&"move_right")
+	for _i: int in 6:
+		await physics_frame
+		await process_frame
+	Input.action_release(&"move_right")
+
+	assert_true(player.position.x > 2790.0, "no circular boundary blocks player past 2800 px")
+	var loaded_after: int = int(world.call("get_loaded_chunk_count"))
+	assert_true(loaded_after >= 9 and loaded_after <= 25, "chunk streaming unloads distant chunks cleanly (%d)" % loaded_after)
+	var origin_loaded: bool = (world.get("_loaded_chunks") as Dictionary).has(Vector2i(0, 0))
+	assert_eq(origin_loaded, false, "origin chunk unloaded after traveling 2800 px")
+
+	world.queue_free()
+	await process_frame
+	return true
+
+
+func test_progressive_scale_and_mutation_emergence() -> bool:
+	var gs: Node = root.get_node("GameState")
+	gs.start_new_run(gs.DietType.OMNIVORE)
+	gs.add_dna(200)
+	var base_scale: float = float(gs.organism_scale)
+	var base_cost_t1: int = int(gs.call("get_part_effective_cost", &"spike"))
+
+	gs.call("begin_editor_session")
+	assert_true(gs.buy_and_equip_part(&"spike"), "buy spike in editor session")
+	assert_true(float(gs.organism_scale) > base_scale, "organism grows after mutation")
+
+	# Subir biomasa para entrar en estrato superior y verificar costes escalados + reembolso exacto
+	gs.call("add_biomass", 80.0)
+	assert_true(int(gs.scale_tier) >= 3, "scale_tier increases with biomass + mutations")
+	var cost_higher_tier: int = int(gs.call("get_part_effective_cost", &"spike"))
+	assert_true(cost_higher_tier > base_cost_t1, "effective DNA cost scales in higher tiers")
+
+	var dna_before_buy: int = int(gs.dna_points)
+	assert_true(gs.buy_and_equip_part(&"flagellum"), "buy flagellum at higher tier")
+	var paid: int = dna_before_buy - int(gs.dna_points)
+	assert_true(gs.remove_and_refund_part(&"flagellum"), "refund flagellum")
+	assert_eq(int(gs.dna_points), dna_before_buy, "100% exact paid DNA refunded even after tier scaling")
+
+	var did_mutate: bool = bool(gs.call("finish_editor_session"))
+	assert_eq(did_mutate, true, "finish_editor_session signals mutation occurred")
+
+	# Probar ceremonia real de desaparecer -> reaparecer más grande en PlayerCell
+	var holder: Node2D = Node2D.new()
+	root.add_child(holder)
+	var player: CharacterBody2D = (load("res://src/era_cell/player_cell.tscn") as PackedScene).instantiate() as CharacterBody2D
+	holder.add_child(player)
+	await process_frame
+
+	var submerged_seen: Array[bool] = [false]
+	var finished_seen: Array[bool] = [false]
+	player.connect("mutation_submerged", func() -> void: submerged_seen[0] = true)
+	player.connect("mutation_emergence_finished", func() -> void: finished_seen[0] = true)
+
+	var target_scale: float = 1.95
+	player.call("play_mutation_emergence", 1.0, target_scale, 3)
+	assert_eq(bool(player.get("is_mutating")), true, "player enters mutating state")
+
+	var deadline_ms: int = Time.get_ticks_msec() + 2500
+	while not finished_seen[0] and Time.get_ticks_msec() < deadline_ms:
+		await create_timer(0.04).timeout
+
+	assert_eq(submerged_seen[0], true, "mutation submerged callback fired")
+	assert_eq(finished_seen[0], true, "mutation emergence finished")
+	assert_eq(bool(player.get("is_mutating")), false, "player unlocks control after emergence")
+	assert_true(player.scale.x >= target_scale - 0.05, "player reappeared visibly larger (%.2f)" % player.scale.x)
+
+	holder.queue_free()
+	await process_frame
+	return true
+
+
+func test_stratum_ecology_filtering() -> bool:
+	var gs: Node = root.get_node("GameState")
+	gs.start_new_run(gs.DietType.HERBIVORE)
+	gs.add_dna(100)
+	gs.call("add_biomass", 75.0)
+	assert_true(int(gs.scale_tier) >= 3, "player reached tier >= 3 for ecology test")
+	var p_tier: int = int(gs.scale_tier)
+
+	var y_irrelevant: Dictionary = gs.call("evaluate_food_yield", p_tier - 2, 10.0, 10)
+	assert_eq(bool(y_irrelevant["can_eat"]), false, "tier -2 food cannot be interacted")
+	assert_eq(bool(y_irrelevant["too_small"]), true, "tier -2 flagged as too_small")
+
+	var y_micro: Dictionary = gs.call("evaluate_food_yield", p_tier - 1, 10.0, 10)
+	assert_eq(bool(y_micro["can_eat"]), true, "tier -1 food still edible")
+	assert_true(int(y_micro["dna"]) < 10 and int(y_micro["dna"]) >= 1, "tier -1 yields reduced DNA")
+
+	var y_peer: Dictionary = gs.call("evaluate_food_yield", p_tier, 10.0, 10)
+	assert_eq(int(y_peer["dna"]), 10, "same tier yields 100% DNA")
+
+	var y_large: Dictionary = gs.call("evaluate_food_yield", p_tier + 1, 10.0, 10)
+	assert_eq(bool(y_large["can_eat"]), false, "tier +1 food rejected")
+	assert_eq(bool(y_large["too_large"]), true, "tier +1 flagged as too_large")
+
+	# Verificar que FoodChunk aplica invisibilidad/monitorable=false en estrato -2
+	var chunk: Area2D = (load("res://src/era_cell/food_chunk.tscn") as PackedScene).instantiate() as Area2D
+	chunk.set("food_tier", p_tier - 2)
+	root.add_child(chunk)
+	await physics_frame
+	assert_eq(chunk.monitorable, false, "tier -2 FoodChunk disables monitorable")
+	chunk.queue_free()
+	await process_frame
+	return true
+
+
 func test_player_movement_and_eating() -> bool:
 	var gs: Node = root.get_node("GameState")
 	gs.start_new_run(gs.DietType.HERBIVORE)
@@ -196,12 +356,14 @@ func test_player_movement_and_eating() -> bool:
 	var plant_chunk: Area2D = food_scene.instantiate() as Area2D
 	plant_chunk.position = player.position
 	plant_chunk.set("is_meat", false)
+	plant_chunk.set("food_tier", int(gs.scale_tier))
 	plant_chunk.set("dna_value", 5)
 	world.get_node("FoodContainer").add_child(plant_chunk)
 
 	var meat_chunk: Area2D = food_scene.instantiate() as Area2D
 	meat_chunk.position = player.position
 	meat_chunk.set("is_meat", true)
+	meat_chunk.set("food_tier", int(gs.scale_tier))
 	meat_chunk.set("dna_value", 7)
 	world.get_node("FoodContainer").add_child(meat_chunk)
 

@@ -27,7 +27,7 @@ func add_trauma(amount: float) -> void:
 
 
 func set_target_zoom(z: float) -> void:
-	target_zoom = clampf(z, 0.55, 1.35)
+	target_zoom = clampf(z, 0.18, 1.35)
 
 
 func _process(delta: float) -> void:

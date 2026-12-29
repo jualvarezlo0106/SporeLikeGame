@@ -5,8 +5,9 @@ signal health_changed(current: float, max_hp: float)
 signal died()
 signal feedback_text(text: String, world_pos: Vector2, color: Color)
 signal toxin_requested(world_pos: Vector2, level: int)
+signal mutation_submerged()
+signal mutation_emergence_finished()
 
-@export var arena_radius: float = 1160.0
 @export var dash_speed_bonus: float = 340.0
 @export var dash_cooldown: float = 1.1
 @export var dash_duration: float = 0.22
@@ -22,6 +23,7 @@ var dash_power_bonus: float = 0.0
 var dash_cooldown_reduction: float = 0.0
 var toxin_level: int = 0
 var chemoreceptor_level: int = 0
+var is_mutating: bool = false
 
 var _dash_timer: float = 0.0
 var _dash_cd_timer: float = 0.0
@@ -29,6 +31,8 @@ var _dash_dir: Vector2 = Vector2.RIGHT
 var _toxin_cd_timer: float = 0.0
 var _chemo_timer: float = 0.0
 var _invuln_timer: float = 0.0
+var _hint_cd_timer: float = 0.0
+var _mutation_tween: Tween = null
 
 @onready var visual: CellVisual = $CellVisual
 @onready var eat_area: Area2D = $EatArea
@@ -63,8 +67,16 @@ func _physics_process(delta: float) -> void:
 		_toxin_cd_timer = maxf(0.0, _toxin_cd_timer - delta)
 	if _invuln_timer > 0.0:
 		_invuln_timer = maxf(0.0, _invuln_timer - delta)
+	if _hint_cd_timer > 0.0:
+		_hint_cd_timer = maxf(0.0, _hint_cd_timer - delta)
+
+	if is_mutating:
+		velocity = velocity.lerp(Vector2.ZERO, 1.0 - exp(-10.0 * delta))
+		return
 
 	var input_dir: Vector2 = Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
+	var speed_scale_mult: float = pow(maxf(0.5, GameState.organism_scale), 0.72)
+
 	if Input.is_action_just_pressed(&"dash") and _dash_cd_timer <= 0.0:
 		_dash_dir = input_dir if input_dir.length_squared() > 0.01 else Vector2.from_angle(rotation)
 		_dash_timer = dash_duration
@@ -82,29 +94,22 @@ func _physics_process(delta: float) -> void:
 		visual.play_eat_pulse()
 		feedback_text.emit("¡Nube Tóxica!", global_position, Color(0.55, 0.92, 0.38, 1.0))
 
-	var target_velocity: Vector2 = input_dir * move_speed
+	var eff_speed: float = move_speed * speed_scale_mult
+	var target_velocity: Vector2 = input_dir * eff_speed
 	if _dash_timer > 0.0:
-		target_velocity = _dash_dir * (move_speed + dash_speed_bonus + dash_power_bonus)
+		target_velocity = _dash_dir * (eff_speed + (dash_speed_bonus + dash_power_bonus) * speed_scale_mult)
 
 	var accel_rate: float = 12.0 if _dash_timer > 0.0 else 7.5
 	velocity = velocity.lerp(target_velocity, 1.0 - exp(-accel_rate * delta))
 	move_and_slide()
 
-	# Mantener dentro del límite circular de la poza primordial
-	var dist: float = position.length()
-	if dist > arena_radius:
-		var normal: Vector2 = -position.normalized()
-		position = position.normalized() * arena_radius
-		velocity = velocity.bounce(normal) * 0.35
-
-	# Rotación suave mirando hacia el desplazamiento
 	if input_dir.length_squared() > 0.01:
 		var target_angle: float = input_dir.angle()
 		rotation = lerp_angle(rotation, target_angle, 1.0 - exp(-turn_speed * delta))
 
-	visual.swim_speed_factor = clampf(velocity.length() / maxf(1.0, move_speed), 0.15, 2.0)
+	visual.swim_speed_factor = clampf(velocity.length() / maxf(1.0, eff_speed), 0.15, 2.0)
 
-	# Guía química hacia la comida compatible más cercana
+	# Guía química hacia la comida compatible de estrato relevante más cercana
 	if chemoreceptor_level > 0:
 		_chemo_timer -= delta
 		if _chemo_timer <= 0.0:
@@ -114,12 +119,58 @@ func _physics_process(delta: float) -> void:
 		visual.has_chemo_target = false
 
 
+func play_mutation_emergence(from_scale: float, to_scale: float, new_tier: int) -> void:
+	if _mutation_tween != null and _mutation_tween.is_valid():
+		_mutation_tween.kill()
+
+	is_mutating = true
+	_invuln_timer = 1.6
+	velocity = Vector2.ZERO
+	AudioManager.play_sfx(&"mutate")
+	if dash_particles != null:
+		dash_particles.restart()
+		dash_particles.emitting = true
+
+	var submerged_scale: float = maxf(0.06, from_scale * 0.08)
+	_mutation_tween = create_tween()
+	# Fase 1: sumergirse/desaparecer girando (en paralelo dentro de esta fase)
+	_mutation_tween.set_parallel(true)
+	_mutation_tween.tween_property(self, "scale", Vector2(submerged_scale, submerged_scale), 0.34).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_BACK)
+	_mutation_tween.tween_property(visual, "modulate:a", 0.0, 0.30).set_ease(Tween.EASE_IN)
+	_mutation_tween.tween_property(visual, "rotation", TAU * 0.75, 0.34)
+	# Cambio de morfología y estratos mientras está oculto
+	_mutation_tween.chain().tween_callback(func() -> void:
+		visual.apply_equipped_parts(GameState.equipped_parts, int(GameState.current_diet))
+		visual.rotation = 0.0
+		_update_camera_zoom(to_scale)
+		mutation_submerged.emit()
+	)
+	_mutation_tween.chain().tween_interval(0.16)
+	# Fase 2: reaparecer más grande con rebote elástico
+	_mutation_tween.chain().tween_callback(func() -> void:
+		AudioManager.play_sfx(&"evolve_ready")
+		if dash_particles != null:
+			dash_particles.restart()
+			dash_particles.emitting = true
+		if camera != null:
+			camera.add_trauma(0.24)
+		feedback_text.emit("¡Mutación! Estrato %d (x%.2f)" % [new_tier, to_scale], global_position, Color(1.0, 0.784, 0.216, 1.0))
+	)
+	_mutation_tween.chain().set_parallel(true)
+	_mutation_tween.tween_property(self, "scale", Vector2(to_scale, to_scale), 0.44).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+	_mutation_tween.tween_property(visual, "modulate:a", 1.0, 0.28).set_ease(Tween.EASE_OUT)
+	_mutation_tween.chain().tween_callback(func() -> void:
+		is_mutating = false
+		mutation_emergence_finished.emit()
+	)
+
+
 func take_damage(amount: float, knock_dir: Vector2) -> void:
-	if _invuln_timer > 0.0:
+	if _invuln_timer > 0.0 or is_mutating:
 		return
 	health = maxf(0.0, health - amount)
 	_invuln_timer = 0.65
-	velocity += knock_dir * 220.0
+	velocity += knock_dir * 220.0 * pow(maxf(0.5, GameState.organism_scale), 0.5)
 	visual.play_hit_flash()
 	AudioManager.play_sfx(&"hit")
 	if camera != null:
@@ -136,26 +187,39 @@ func _respawn() -> void:
 	GameState.apply_death_penalty()
 	health = max_health
 	velocity = Vector2.ZERO
-	position = Vector2(randf_range(-160.0, 160.0), randf_range(-160.0, 160.0))
+	position += Vector2.from_angle(randf() * TAU) * (240.0 * GameState.organism_scale)
 	_invuln_timer = 1.4
 	health_changed.emit(health, max_health)
 	feedback_text.emit("Reapareciste", global_position, Color(1.0, 0.784, 0.216, 1.0))
 
 
 func _on_eat_area_entered(area: Area2D) -> void:
-	if not (area is FoodChunk):
+	if is_mutating or not (area is FoodChunk):
 		return
 	var chunk: FoodChunk = area as FoodChunk
-	var allowed: bool = GameState.can_eat_meat() if chunk.is_meat else GameState.can_eat_plant()
-	if not allowed:
-		feedback_text.emit("Dieta incompatible", chunk.global_position, Color(0.91, 0.847, 0.722, 0.9))
+	var allowed_diet: bool = GameState.can_eat_meat() if chunk.is_meat else GameState.can_eat_plant()
+	if not allowed_diet:
+		if _hint_cd_timer <= 0.0:
+			_hint_cd_timer = 0.75
+			feedback_text.emit("Dieta incompatible", chunk.global_position, Color(0.91, 0.847, 0.722, 0.9))
 		return
+
+	var eval: Dictionary = GameState.evaluate_food_yield(chunk.food_tier, chunk.biomass_value, chunk.dna_value)
+	if not bool(eval["can_eat"]):
+		if bool(eval["too_large"]):
+			var bounce_dir: Vector2 = (global_position - chunk.global_position).normalized()
+			velocity += bounce_dir * (180.0 * pow(maxf(0.5, GameState.organism_scale), 0.5))
+			if _hint_cd_timer <= 0.0:
+				_hint_cd_timer = 0.8
+				feedback_text.emit("¡Muy grande! (Estrato %d)" % chunk.food_tier, chunk.global_position, Color(1.0, 0.62, 0.45, 0.95))
+		return
+
 	var payload: Dictionary = chunk.consume()
 	if payload.is_empty():
 		return
 	var is_meat_val: bool = payload["is_meat"]
-	var bio_val: float = payload["biomass"]
-	var dna_val: int = payload["dna"]
+	var bio_val: float = float(eval["biomass"])
+	var dna_val: int = int(eval["dna"])
 	GameState.register_food_eaten(is_meat_val, bio_val, dna_val)
 	health = minf(max_health, health + 4.0)
 	health_changed.emit(health, max_health)
@@ -163,31 +227,38 @@ func _on_eat_area_entered(area: Area2D) -> void:
 	AudioManager.play_sfx(&"eat")
 	if camera != null:
 		camera.add_trauma(0.08)
-	feedback_text.emit("+%d ADN" % dna_val, global_position, Color(1.0, 0.784, 0.216, 1.0))
+	var label_txt: String = "+%d ADN (Micro)" % dna_val if bool(eval.get("is_micro", false)) else "+%d ADN" % dna_val
+	feedback_text.emit(label_txt, global_position, Color(1.0, 0.784, 0.216, 1.0))
 
 
 func _on_combat_body_entered(body: Node2D) -> void:
-	if not (body is AICell):
+	if is_mutating or not (body is AICell):
 		return
 	var enemy: AICell = body as AICell
+	var tier_delta: int = enemy.cell_tier - GameState.scale_tier
+	if absi(tier_delta) >= 2:
+		return
+
 	var dir_to_enemy: Vector2 = (enemy.global_position - global_position).normalized()
 	if dir_to_enemy.length_squared() < 0.01:
 		dir_to_enemy = Vector2.RIGHT
 
-	# Daño del jugador al embestir (mayor si es carnívoro/omnívoro o lleva púas)
 	var player_can_attack: bool = GameState.current_diet != GameState.DietType.HERBIVORE or attack_damage > GameState.BASE_ATTACK
 	if player_can_attack:
-		enemy.take_damage(attack_damage, dir_to_enemy)
+		var dmg_mult: float = 1.6 if tier_delta == -1 else (0.65 if tier_delta == 1 else 1.0)
+		enemy.take_damage(attack_damage * dmg_mult, dir_to_enemy)
 		if camera != null:
 			camera.add_trauma(0.22)
 		visual.play_eat_pulse()
 
-	if enemy.is_predator:
-		take_damage(enemy.attack_damage, -dir_to_enemy)
+	if enemy.is_predator and tier_delta >= 0:
+		var incoming_mult: float = 1.35 if tier_delta == 1 else 1.0
+		take_damage(enemy.attack_damage * incoming_mult, -dir_to_enemy)
 
 
 func _on_parts_changed(parts: Array[StringName]) -> void:
-	visual.apply_equipped_parts(parts, int(GameState.current_diet))
+	if not is_mutating:
+		visual.apply_equipped_parts(parts, int(GameState.current_diet))
 
 
 func _on_biomass_changed(_current: float, _target: float, _stage: int) -> void:
@@ -212,17 +283,23 @@ func _apply_stats(stats: Dictionary, reset_hp: bool) -> void:
 	toxin_level = int(stats.get("toxin_level", 0))
 	chemoreceptor_level = int(stats.get("chemoreceptor_level", 0))
 
-	var body_scale: float = stats.get("scale", 1.0)
-	scale = Vector2(body_scale, body_scale)
-
-	if camera != null:
-		var base_zoom: float = 1.08 - (body_scale - 1.0) * 0.35 - vision_bonus
-		camera.set_target_zoom(base_zoom)
+	var body_scale: float = float(stats.get("scale", 1.0))
+	if not is_mutating:
+		scale = Vector2(body_scale, body_scale)
+		_update_camera_zoom(body_scale)
 	health_changed.emit(health, max_health)
 
 
+func _update_camera_zoom(body_scale: float) -> void:
+	if camera == null:
+		return
+	var target_z: float = clampf(1.06 / pow(maxf(0.5, body_scale), 0.80) - vision_bonus * 0.22, 0.20, 1.25)
+	camera.set_target_zoom(target_z)
+
+
 func _update_chemoreceptor_guide() -> void:
-	var best_dist_sq: float = 700.0 * 700.0 + float(chemoreceptor_level - 1) * 200.0 * 200.0
+	var max_dist: float = (760.0 + float(chemoreceptor_level - 1) * 220.0) * maxf(1.0, GameState.organism_scale * 0.85)
+	var best_score: float = INF
 	var best_pos: Vector2 = Vector2.ZERO
 	var found: bool = false
 	for node: Node in get_tree().get_nodes_in_group("food_chunks"):
@@ -231,11 +308,17 @@ func _update_chemoreceptor_guide() -> void:
 			var allowed: bool = GameState.can_eat_meat() if fc.is_meat else GameState.can_eat_plant()
 			if not allowed:
 				continue
-			var d_sq: float = global_position.distance_squared_to(fc.global_position)
-			if d_sq > 45.0 * 45.0 and d_sq < best_dist_sq:
-				best_dist_sq = d_sq
-				best_pos = fc.global_position
-				found = true
+			var delta: int = fc.food_tier - GameState.scale_tier
+			if delta != 0 and delta != -1:
+				continue
+			var dist: float = global_position.distance_to(fc.global_position)
+			if dist > 45.0 * GameState.organism_scale and dist < max_dist:
+				# Prioriza alimento del mismo estrato frente al micro
+				var score: float = dist * (1.0 if delta == 0 else 1.8)
+				if score < best_score:
+					best_score = score
+					best_pos = fc.global_position
+					found = true
 	visual.has_chemo_target = found
 	if found:
 		var world_angle: float = (best_pos - global_position).angle()

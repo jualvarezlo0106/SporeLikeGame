@@ -2,6 +2,7 @@ class_name ToxinCloud
 extends Area2D
 
 @export var toxin_level: int = 1
+@export var base_scale_mult: float = 1.0
 @export var lifetime: float = 2.6
 @export var tick_interval: float = 0.4
 @export var damage_per_tick: float = 8.0
@@ -18,10 +19,10 @@ func _ready() -> void:
 	collision_mask = 8 # ai_cell
 	monitoring = true
 	monitorable = false
-	scale = Vector2(0.45, 0.45)
+	scale = Vector2(0.45, 0.45) * base_scale_mult
 
 	var expand_tw: Tween = create_tween()
-	var target_scale: float = 1.0 + float(maxi(0, toxin_level - 1)) * 0.2
+	var target_scale: float = (1.0 + float(maxi(0, toxin_level - 1)) * 0.2) * base_scale_mult
 	expand_tw.set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
 	expand_tw.tween_property(self, "scale", Vector2(target_scale, target_scale), 0.35)
 
