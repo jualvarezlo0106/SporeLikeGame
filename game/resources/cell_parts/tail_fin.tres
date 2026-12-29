@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CellPartData" format=3]
+
+[ext_resource type="Script" path="res://src/resources/cell_part_data.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"tail_fin"
+display_name = "Aleta Caudal"
+description = "Membrana en abanico que impulsa con fuerza y mejora el impulso."
+category = 1
+diet_grant = 0
+dna_cost = 18
+speed_bonus = 42.0
+turn_bonus = 1.0
+health_bonus = 0.0
+attack_bonus = 0.0
+vision_bonus = 0.0
+dash_power_bonus = 60.0
+dash_cooldown_reduction = 0.0
+grants_toxin = false
+grants_chemoreceptor = false
+accent_color = Color(0.29, 0.58, 0.62, 1)

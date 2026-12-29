@@ -72,7 +72,7 @@ func configure_stratum(predator: bool, tier: int, player_tier: int) -> void:
 
 	mutation_count = int(genome.get("mutation_count", 0))
 	has_defensive_spikes = bool(bonuses.get("has_spikes", false))
-	max_health = maxf(14.0, ((34.0 if is_predator else 22.0) + float(bonuses.get("health_add", 0.0))) * stat_mult)
+	max_health = maxf(26.0, ((56.0 if is_predator else 40.0) + float(bonuses.get("health_add", 0.0)) * 1.6) * stat_mult)
 	move_speed = clampf((122.0 if is_predator else 96.0) + float(bonuses.get("speed_add", 0.0)), 72.0, 215.0) * speed_mult
 	if is_predator:
 		attack_damage = (10.0 + float(bonuses.get("attack_add", 0.0))) * stat_mult
@@ -95,13 +95,13 @@ func apply_stratum_state(player_tier: int) -> void:
 		collision_layer = 0
 		collision_mask = 0
 		z_index = -3
-		modulate = Color(0.65, 0.80, 0.82, 0.22)
+		modulate = Color(0.80, 0.82, 0.82, 0.26)
 	elif delta == -1:
 		# Organismos menores que ahora huyen del jugador
 		collision_layer = 8
 		collision_mask = 9
 		z_index = -1
-		modulate = Color(0.88, 0.92, 0.90, 0.70)
+		modulate = Color(1.0, 1.0, 1.0, 0.80)
 	elif delta == 0:
 		# Ecosistema par
 		collision_layer = 8
@@ -119,7 +119,9 @@ func apply_stratum_state(player_tier: int) -> void:
 		collision_layer = 0
 		collision_mask = 0
 		z_index = -5
-		modulate = Color(0.08, 0.19, 0.24, 0.34)
+		modulate = Color(0.62, 0.68, 0.72, 0.45)
+	if visual != null:
+		visual.set_saturation(GameState.get_entity_saturation(cell_tier))
 
 
 func _physics_process(delta: float) -> void:

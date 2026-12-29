@@ -8,11 +8,11 @@
 
 ## Estado Actual del Proyecto
 
-- **Fase:** `Fase 1 Completada — Era Celular 2D v1.6 (NPCs Procedurales · Editor Interactivo · Sopa Primordial)`
+- **Fase:** `Fase 1 Completada — Era Celular 2D v1.7 (15 Mutaciones · Saturación por Comestibilidad · NPCs Procedurales)`
 - **Repositorio oficial:** [github.com/jualvarezlo0106/SporeLikeGame](https://github.com/jualvarezlo0106/SporeLikeGame.git) (rama `main`)
 - **Motor gráfico decidido:** **Godot 4.8-stable** (2D nativo + 3D Forward+/Vulkan, GDScript 2.0)
 - **Stack creativo:** **Blender** · **Krita** · **Inkscape** · **Obsidian**
-- **Estado jugable:** Era Celular 2D v1.6 completa en `game/` (`125 passed, 0 failed`, 20 scripts OK, 2 shaders OK, 3 buses de audio OK, sweep de 200 semillas OK). Ver [Devlog Fase 1](docs/devlog/Fase1_Era_Celular_2D.md).
+- **Estado jugable:** Era Celular 2D v1.7 completa en `game/` (`154 passed, 0 failed`, 20 scripts OK, 3 shaders OK, 3 buses de audio OK, sweep de 200 semillas OK). Ver [Devlog Fase 1](docs/devlog/Fase1_Era_Celular_2D.md).
 
 ---
 
@@ -34,9 +34,9 @@ c:\Proyectos\SporeLikeGame\
 └── game/                            # Proyecto Godot 4.8-stable (Era Celular 2D jugable + tests)
     ├── project.godot                # Configuración principal (escena: res://ui/main_menu.tscn)
     ├── assets/art_2d/               # Iconos y sprites vectoriales SVG (paleta Natural Taxonomy)
-    ├── shaders/                     # Shaders 2D (primordial_soup, organic_pulse)
+    ├── shaders/                     # Shaders 2D (primordial_soup, organic_pulse, cell_saturation)
     ├── default_bus_layout.tres      # Buses de audio: Master, SFX, Ambient
-    ├── resources/cell_parts/        # 9 partes modulares (.tres)
+    ├── resources/cell_parts/        # 15 partes modulares (.tres)
     ├── src/core/                    # Autoloads PartCatalog, GameState y AudioManager
     ├── src/era_cell/                # Mundo infinito procedural, biomas, estratos, célula, IA, toxina
     ├── ui/                          # Tema Natural Taxonomy, menú, HUD y editor celular

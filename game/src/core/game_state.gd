@@ -21,6 +21,7 @@ enum ConsequenceTrait {
 const MAX_EQUIPPED_PARTS: int = 6
 const MAX_SCALE_TIER: int = 5
 const TIER_SCALE_STEP: float = 1.38
+const SATURATION_STEPS: int = 4
 const STARTING_DNA: int = 20
 const BASE_SPEED: float = 195.0
 const BASE_TURN_SPEED: float = 8.0
@@ -34,6 +35,7 @@ signal diet_changed(new_diet: int)
 signal parts_changed(parts: Array[StringName])
 signal cell_design_changed(design: Dictionary)
 signal scale_tier_changed(new_tier: int, new_scale: float)
+signal growth_step_changed(tier: int, step: int)
 signal mutation_transition_requested(from_scale: float, to_scale: float, new_tier: int)
 signal evolution_ready()
 signal stats_recalculated(stats: Dictionary)
@@ -47,6 +49,7 @@ var biomass: float = 0.0
 var biomass_to_evolve: float = 100.0
 var growth_stage: int = 1
 var scale_tier: int = 1
+var continuous_tier: float = 1.0
 var organism_scale: float = 1.0
 var mutation_count: int = 0
 var equipped_parts: Array[StringName] = []
@@ -71,6 +74,7 @@ var evolution_unlocked: bool = false
 
 var _equipped_paid_costs: Array[int] = []
 var _next_part_uid: int = 1
+var _last_growth_key: int = -1
 var _editor_start_scale: float = 1.0
 var _editor_start_tier: int = 1
 var _editor_bought_in_session: bool = false
@@ -100,6 +104,7 @@ func start_new_run(diet: DietType) -> void:
 	_editor_bought_in_session = false
 	_editor_design_modified = false
 	_next_part_uid = 1
+	_last_growth_key = -1
 	body_proportions = {
 		"length_scale": 1.0,
 		"front_width": 1.0,
@@ -185,6 +190,30 @@ func finish_editor_session() -> bool:
 	_cached_stats["scale"] = organism_scale
 	mutation_transition_requested.emit(_editor_start_scale, target_scale, scale_tier)
 	return true
+
+
+func get_growth_step() -> int:
+	var frac: float = clampf(continuous_tier - float(scale_tier), 0.0, 0.999)
+	return clampi(int(floor(frac * float(SATURATION_STEPS))), 0, SATURATION_STEPS - 1)
+
+
+func is_tier_edible(entity_tier: int) -> bool:
+	var d: int = entity_tier - scale_tier
+	return d == 0 or d == -1
+
+
+func get_entity_saturation(entity_tier: int) -> float:
+	var d: int = entity_tier - scale_tier
+	if d <= -2:
+		return 0.0 # demasiado pequeño: pierde toda la saturación de golpe
+	if d <= 0:
+		return 1.0 # comestible: saturación completa
+	var step: int = get_growth_step()
+	if d == 1:
+		return 0.35 + 0.15 * float(step) # 0.35 / 0.50 / 0.65 / 0.80
+	if d == 2:
+		return 0.12 + 0.05 * float(step) # 0.12 .. 0.27
+	return 0.06
 
 
 func evaluate_food_yield(food_tier: int, base_bio: float, base_dna: int) -> Dictionary:
@@ -591,9 +620,10 @@ func _recalculate() -> void:
 	var prev_tier: int = scale_tier
 	var extra_parts: int = maxi(0, equipped_parts.size() - 2)
 	var bio_ratio: float = biomass / maxf(1.0, biomass_to_evolve)
-	var continuous_tier: float = clampf(1.0 + float(extra_parts) * 0.38 + bio_ratio * 2.8, 1.0, 5.35)
-	scale_tier = clampi(int(floor(continuous_tier + 0.001)), 1, MAX_SCALE_TIER)
-	organism_scale = pow(TIER_SCALE_STEP, continuous_tier - 1.0)
+	var ct: float = clampf(1.0 + float(extra_parts) * 0.38 + bio_ratio * 2.8, 1.0, 5.35)
+	continuous_tier = ct
+	scale_tier = clampi(int(floor(ct + 0.001)), 1, MAX_SCALE_TIER)
+	organism_scale = pow(TIER_SCALE_STEP, ct - 1.0)
 
 	_cached_stats = {
 		"speed": speed,
@@ -614,6 +644,11 @@ func _recalculate() -> void:
 	stats_recalculated.emit(_cached_stats.duplicate())
 	if scale_tier != prev_tier:
 		scale_tier_changed.emit(scale_tier, organism_scale)
+	var step_now: int = get_growth_step()
+	var key: int = scale_tier * 10 + step_now
+	if key != _last_growth_key:
+		_last_growth_key = key
+		growth_step_changed.emit(scale_tier, step_now)
 
 
 func _apply_default_diet_colors(diet: DietType) -> void:

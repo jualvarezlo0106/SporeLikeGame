@@ -254,11 +254,20 @@ static func _build_placed_parts(rng: RandomNumberGenerator, is_predator: bool, t
 		var part_id: StringName = &""
 		# En Tiers 2+, asegurar al menos 1 propulsor en la mayoría de los NPCs
 		if i == 0 and tier >= 2 and not placed_propulsion and rng.randf() < 0.75:
-			part_id = &"jet_nozzle" if (tier >= 3 and rng.randf() < 0.32) else &"flagellum"
+			if tier >= 3:
+				var p_roll: float = rng.randf()
+				if p_roll < 0.28:
+					part_id = &"jet_nozzle"
+				elif p_roll < 0.50:
+					part_id = &"tail_fin"
+				else:
+					part_id = &"flagellum"
+			else:
+				part_id = &"flagellum"
 		else:
 			part_id = _pick_mutation_part(rng, is_predator, tier)
 
-		if part_id == &"flagellum" or part_id == &"jet_nozzle":
+		if part_id == &"flagellum" or part_id == &"jet_nozzle" or part_id == &"tail_fin" or part_id == &"cilia_band":
 			placed_propulsion = true
 
 		var placement: Dictionary = _pick_anatomical_placement(rng, part_id, is_predator, tier, parts, mouth_mirror)
@@ -281,29 +290,47 @@ static func _pick_mutation_part(rng: RandomNumberGenerator, is_predator: bool, t
 	var pool: Array[StringName] = []
 	var weights: Array[float] = []
 	if is_predator:
-		pool = [&"flagellum", &"eyespot", &"spike"]
-		weights = [2.6, 2.0, 2.8]
+		pool = [&"flagellum", &"eyespot", &"spike", &"cilia_band"]
+		weights = [2.6, 2.0, 2.8, 1.2]
 		if tier >= 2:
 			pool.append(&"chemoreceptor")
 			weights.append(1.4)
+			pool.append(&"stinger")
+			weights.append(1.8)
+			pool.append(&"armor_plate")
+			weights.append(1.0)
+			pool.append(&"compound_eye")
+			weights.append(1.0)
 		if tier >= 3:
 			pool.append(&"jet_nozzle")
 			weights.append(1.9)
 			pool.append(&"toxin_gland")
 			weights.append(1.6)
+			pool.append(&"tail_fin")
+			weights.append(1.5)
+			pool.append(&"electro_organ")
+			weights.append(1.4)
 	else:
-		pool = [&"flagellum", &"eyespot"]
-		weights = [3.0, 2.3]
+		pool = [&"flagellum", &"eyespot", &"cilia_band"]
+		weights = [3.0, 2.3, 2.0]
 		if tier >= 2:
 			pool.append(&"chemoreceptor")
 			weights.append(2.0)
 			pool.append(&"spike")
 			weights.append(1.3)
+			pool.append(&"armor_plate")
+			weights.append(1.6)
+			pool.append(&"compound_eye")
+			weights.append(1.2)
 		if tier >= 3:
 			pool.append(&"jet_nozzle")
 			weights.append(1.4)
 			pool.append(&"toxin_gland")
 			weights.append(1.1)
+			pool.append(&"tail_fin")
+			weights.append(1.5)
+			pool.append(&"electro_organ")
+			weights.append(0.9)
 
 	var idx: int = rng.rand_weighted(PackedFloat32Array(weights))
 	return pool[clampi(idx, 0, pool.size() - 1)]
@@ -317,11 +344,12 @@ static func _pick_anatomical_placement(
 	existing_parts: Array[Dictionary],
 	mouth_is_lateral_pair: bool
 ) -> Dictionary:
-	var is_prop: bool = (part_id == &"flagellum" or part_id == &"jet_nozzle")
-	var is_sensor: bool = (part_id == &"eyespot" or part_id == &"chemoreceptor")
+	var is_prop: bool = (part_id == &"flagellum" or part_id == &"jet_nozzle" or part_id == &"tail_fin")
+	var is_cilia: bool = (part_id == &"cilia_band")
+	var is_sensor: bool = (part_id == &"eyespot" or part_id == &"chemoreceptor" or part_id == &"compound_eye")
 
 	var best_ang: float = PI if is_prop else (0.55 if is_sensor else 1.35)
-	var best_mirror: bool = false
+	var best_mirror: bool = is_cilia
 	var best_score: float = -1.0
 
 	for _attempt: int in 10:
@@ -334,6 +362,9 @@ static func _pick_anatomical_placement(
 			else:
 				cand_ang = rng.randf_range(1.95, 2.90)
 				cand_mirror = (tier >= 2) or (rng.randf() < 0.45)
+		elif is_cilia:
+			cand_ang = rng.randf_range(0.80, 2.40)
+			cand_mirror = true
 		elif is_sensor:
 			if mouth_is_lateral_pair and _min_angle_clearance(0.0, existing_parts) > 0.25 and rng.randf() < 0.32:
 				cand_ang = 0.0
@@ -412,6 +443,22 @@ static func _compute_stat_bonuses(placed_parts: Array[Dictionary], proportions: 
 			&"mouth_proboscis":
 				attack_add += 2.0
 				health_add += 4.0
+			&"cilia_band":
+				speed_add += 10.0
+			&"tail_fin":
+				speed_add += 16.0
+			&"armor_plate":
+				health_add += 16.0
+			&"stinger":
+				attack_add += 7.0
+				health_add += 2.0
+				has_spikes = true
+			&"compound_eye":
+				vision_add += 32.0
+			&"electro_organ":
+				health_add += 6.0
+				attack_add += 5.0
+				has_spikes = true
 
 	return {
 		"speed_add": speed_add,

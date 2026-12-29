@@ -12,6 +12,7 @@ const MEAT_TEXTURE: Texture2D = preload("res://assets/art_2d/food_meat.svg")
 @export var dna_value: int = 1
 
 var chunk_coord: Vector2i = Vector2i.ZERO
+var saturation_level: float = 1.0
 
 var _phase: float = 0.0
 var _consumed_flag: bool = false
@@ -50,12 +51,12 @@ func apply_stratum_state(player_tier: int) -> void:
 	if delta <= -2:
 		# Muy pequeño: irrelevante y no interactuable
 		z_index = -3
-		modulate = Color(0.72, 0.84, 0.84, 0.24)
+		modulate = Color(0.80, 0.82, 0.82, 0.26)
 		set_deferred("monitorable", false)
 	elif delta == -1:
 		# Menor: aún interactuable, rinde menos ADN
 		z_index = -1
-		modulate = Color(0.88, 0.92, 0.90, 0.68)
+		modulate = Color(1.0, 1.0, 1.0, 0.80)
 		set_deferred("monitorable", not _consumed_flag)
 	elif delta == 0:
 		# Estrato actual: interactuable al 100%
@@ -65,13 +66,16 @@ func apply_stratum_state(player_tier: int) -> void:
 	elif delta == 1:
 		# Recién visible pero demasiado grande para comerlo
 		z_index = 1
-		modulate = Color(1.0, 0.95, 0.84, 1.0)
+		modulate = Color.WHITE
 		set_deferred("monitorable", not _consumed_flag)
 	else:
 		# Silueta profunda de un estrato superior aún bloqueado
 		z_index = -4
-		modulate = Color(0.14, 0.28, 0.34, 0.32)
+		modulate = Color(0.62, 0.68, 0.72, 0.45)
 		set_deferred("monitorable", false)
+	saturation_level = GameState.get_entity_saturation(food_tier)
+	if sprite != null and sprite.material is ShaderMaterial:
+		(sprite.material as ShaderMaterial).set_shader_parameter("saturation", saturation_level)
 
 
 func _apply_visual() -> void:

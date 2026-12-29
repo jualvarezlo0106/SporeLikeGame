@@ -46,6 +46,7 @@ func _ready() -> void:
 	player.mutation_submerged.connect(_on_player_mutation_submerged)
 	GameState.evolution_ready.connect(_on_evolution_ready_sfx)
 	GameState.scale_tier_changed.connect(_on_scale_tier_changed)
+	GameState.growth_step_changed.connect(_on_growth_step_changed)
 	GameState.mutation_transition_requested.connect(_on_mutation_transition_requested)
 	restart_btn.pressed.connect(_on_restart_pressed)
 	continue_btn.pressed.connect(_on_continue_pressed)
@@ -255,6 +256,10 @@ func _refresh_stratum_population() -> void:
 
 func _on_scale_tier_changed(new_tier: int, _new_scale: float) -> void:
 	_refresh_all_entities_stratum(new_tier)
+
+
+func _on_growth_step_changed(_tier: int, _step: int) -> void:
+	_refresh_all_entities_stratum(GameState.scale_tier)
 
 
 func _on_mutation_transition_requested(from_scale: float, to_scale: float, new_tier: int) -> void:

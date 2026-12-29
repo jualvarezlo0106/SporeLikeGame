@@ -4,6 +4,7 @@ extends Node2D
 const INK_COLOR: Color = Color(0.169, 0.118, 0.086, 1.0) # Walnut Ink #2B1E16
 const PARCHMENT_COLOR: Color = Color(0.91, 0.847, 0.722, 1.0) # Aged Parchment #E8D8B8
 const AMBER_COLOR: Color = Color(1.0, 0.784, 0.216, 1.0) # Amber Glow #FFC837
+const SATURATION_SHADER: Shader = preload("res://shaders/cell_saturation.gdshader")
 
 @export var body_color: Color = Color(0.42, 0.557, 0.459, 1.0)
 @export var core_color: Color = Color(0.29, 0.439, 0.478, 1.0)
@@ -25,6 +26,7 @@ const AMBER_COLOR: Color = Color(1.0, 0.784, 0.216, 1.0) # Amber Glow #FFC837
 @export var swim_speed_factor: float = 1.0
 
 var use_custom_design: bool = false
+var saturation_level: float = 1.0
 var has_chemo_target: bool = false
 var chemo_target_local_angle: float = 0.0
 
@@ -112,6 +114,16 @@ func apply_cell_design(design: Dictionary) -> void:
 	queue_redraw()
 
 
+func set_saturation(value: float) -> void:
+	saturation_level = clampf(value, 0.0, 1.0)
+	var mat: ShaderMaterial = material as ShaderMaterial
+	if mat == null:
+		mat = ShaderMaterial.new()
+		mat.shader = SATURATION_SHADER
+		material = mat
+	mat.set_shader_parameter("saturation", saturation_level)
+
+
 func get_placed_part_handles() -> Array[Dictionary]:
 	var handles: Array[Dictionary] = []
 	for entry: Dictionary in _design_parts:
@@ -124,8 +136,9 @@ func get_placed_part_handles() -> Array[Dictionary]:
 
 		var anchor_a: Vector2 = get_contour_point(ang)
 		var dir_a: float = get_contour_normal(ang).angle() + rot_off
-		var offset_dist: float = (13.0 if part_id == &"flagellum" else 8.5) * p_scale
-		var hit_r: float = (13.5 if part_id == &"flagellum" else 11.5) * p_scale
+		var is_long_part: bool = part_id == &"flagellum" or part_id == &"tail_fin" or part_id == &"stinger"
+		var offset_dist: float = (13.0 if is_long_part else 8.5) * p_scale
+		var hit_r: float = (13.5 if is_long_part else 11.5) * p_scale
 		handles.append({
 			"uid": uid,
 			"part_id": part_id,
@@ -278,6 +291,9 @@ func _is_overlay_part(part_id: StringName) -> bool:
 		or part_id == &"mouth_jaw"
 		or part_id == &"mouth_proboscis"
 		or part_id == &"eyespot"
+		or part_id == &"armor_plate"
+		or part_id == &"compound_eye"
+		or part_id == &"electro_organ"
 	)
 
 
@@ -389,6 +405,81 @@ func draw_part_instance(part_id: StringName, anchor: Vector2, dir_angle: float, 
 			draw_circle(Vector2(8.5, 0.0), 6.2, ink)
 			draw_circle(Vector2(8.5, 0.0), 4.3, parch)
 			draw_circle(Vector2(10.0, 0.0), 2.2, ink)
+		&"cilia_band":
+			var cilia_col: Color = body_color.lightened(0.28)
+			cilia_col.a *= alpha_mult
+			for k: int in 5:
+				var by: float = lerpf(-9.0, 9.0, float(k) / 4.0)
+				var cw: float = sin(_time * 1.6 + float(k) + float(idx_seed)) * 2.5 * mirror_sign
+				var c_line: PackedVector2Array = PackedVector2Array([
+					Vector2(-1.0, by),
+					Vector2(4.0, by + cw * 0.5),
+					Vector2(9.0, by + cw),
+				])
+				draw_polyline(c_line, ink, 3.2, true)
+				draw_polyline(c_line, cilia_col, 1.4, true)
+		&"tail_fin":
+			var fw: float = sin(_time * 1.5 + float(idx_seed)) * 2.5 * mirror_sign
+			var fin: PackedVector2Array = PackedVector2Array([
+				Vector2(-3.0, -3.0),
+				Vector2(14.0, -12.0 + fw),
+				Vector2(21.0, 0.0),
+				Vector2(14.0, 12.0 + fw),
+				Vector2(-3.0, 3.0),
+			])
+			draw_colored_polygon(fin, Color(core_c.r, core_c.g, core_c.b, 0.85 * alpha_mult))
+			var f_closed: PackedVector2Array = fin.duplicate()
+			f_closed.append(fin[0])
+			draw_polyline(f_closed, ink, 2.6, true)
+			draw_line(Vector2.ZERO, Vector2(14.0, -7.0 + fw), ink, 1.4, true)
+			draw_line(Vector2.ZERO, Vector2(14.0, 7.0 + fw), ink, 1.4, true)
+		&"armor_plate":
+			var hex: PackedVector2Array = PackedVector2Array([
+				Vector2(-4.0, -9.0),
+				Vector2(5.0, -10.0),
+				Vector2(9.0, -4.0),
+				Vector2(9.0, 4.0),
+				Vector2(5.0, 10.0),
+				Vector2(-4.0, 9.0),
+			])
+			draw_colored_polygon(hex, parch.darkened(0.08))
+			var h_closed: PackedVector2Array = hex.duplicate()
+			h_closed.append(hex[0])
+			draw_polyline(h_closed, ink, 2.6, true)
+			draw_polyline(PackedVector2Array([
+				Vector2(1.0, -6.0),
+				Vector2(4.0, 1.0),
+				Vector2(1.0, 6.0),
+			]), ink, 1.2, true)
+		&"stinger":
+			draw_circle(Vector2(1.0, 0.0), 5.5, ink)
+			draw_circle(Vector2(1.0, 0.0), 3.8, Color(0.722, 0.365, 0.22, alpha_mult))
+			var needle: PackedVector2Array = PackedVector2Array([
+				Vector2(3.0, -3.0),
+				Vector2(25.0, 0.0),
+				Vector2(3.0, 3.0),
+			])
+			draw_colored_polygon(needle, parch)
+			var st_closed: PackedVector2Array = needle.duplicate()
+			st_closed.append(needle[0])
+			draw_polyline(st_closed, ink, 2.4, true)
+		&"compound_eye":
+			draw_line(Vector2(-2.0, 0.0), Vector2(7.0, 0.0), ink, 4.2, true)
+			var ocelli: Array[Vector2] = [Vector2(8.0, -3.4), Vector2(8.0, 3.4), Vector2(12.0, 0.0)]
+			for op: Vector2 in ocelli:
+				draw_circle(op, 3.8, ink)
+				draw_circle(op, 2.7, parch)
+				draw_circle(op + Vector2(1.0, 0.0), 1.3, ink)
+		&"electro_organ":
+			draw_circle(Vector2(3.0, 0.0), 7.2, ink)
+			draw_circle(Vector2(3.0, 0.0), 5.2, Color(0.36, 0.72, 1.0, 0.95 * alpha_mult))
+			if sin(_time * 3.0 + float(idx_seed)) > -0.2:
+				draw_polyline(PackedVector2Array([
+					Vector2(-1.0, -3.0),
+					Vector2(3.0, -1.0),
+					Vector2(1.0, 1.0),
+					Vector2(6.0, 3.0),
+				]), amber, 1.8, true)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 

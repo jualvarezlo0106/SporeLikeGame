@@ -24,6 +24,7 @@ func _initialize() -> void:
 		"test_reduced_density_and_dna_economy",
 		"test_interactive_cell_editor_design_and_placement",
 		"test_procedural_npc_cells_and_tier_mutations",
+		"test_npc_health_mutations_and_saturation",
 		"test_player_movement_and_eating",
 		"test_ui_layout_and_focus",
 	]:
@@ -50,9 +51,12 @@ func assert_true(cond: bool, label: String) -> void:
 func test_part_catalog_loads() -> bool:
 	var catalog: Node = root.get_node("PartCatalog")
 	var parts: Array[CellPartData] = catalog.get_all_parts()
-	assert_eq(parts.size(), 9, "catalog has 9 cell parts")
+	assert_eq(parts.size(), 15, "catalog has 15 cell parts")
 
-	for expected_id: StringName in [&"mouth_jaw", &"jet_nozzle", &"toxin_gland", &"chemoreceptor"]:
+	for expected_id: StringName in [
+		&"mouth_jaw", &"jet_nozzle", &"toxin_gland", &"chemoreceptor",
+		&"cilia_band", &"tail_fin", &"armor_plate", &"stinger", &"compound_eye", &"electro_organ",
+	]:
 		assert_true(catalog.get_part(expected_id) != null, "part exists: %s" % str(expected_id))
 
 	var jaw: CellPartData = catalog.get_part(&"mouth_jaw")
@@ -476,6 +480,109 @@ func test_procedural_npc_cells_and_tier_mutations() -> bool:
 	var col_s: Shape2D = (ai_small.get_node("CollisionShape2D") as CollisionShape2D).shape
 	var col_l: Shape2D = (ai_large.get_node("CollisionShape2D") as CollisionShape2D).shape
 	assert_true(col_s != col_l, "AICell instances duplicate their own CollisionShape2D")
+
+	holder.queue_free()
+	await process_frame
+	return true
+
+
+func test_npc_health_mutations_and_saturation() -> bool:
+	var gs: Node = root.get_node("GameState")
+	gs.start_new_run(gs.DietType.HERBIVORE)
+	var gen_script: Script = load("res://src/era_cell/procedural_cell_gen.gd") as Script
+	var gen: RefCounted = gen_script.new() as RefCounted
+	var ai_scene: PackedScene = load("res://src/era_cell/ai_cell.tscn") as PackedScene
+	var food_scene: PackedScene = load("res://src/era_cell/food_chunk.tscn") as PackedScene
+
+	var holder: Node2D = Node2D.new()
+	root.add_child(holder)
+
+	# 1. Vida reforzada de NPCs
+	var ai_peace: CharacterBody2D = ai_scene.instantiate() as CharacterBody2D
+	ai_peace.set("cell_tier", 1)
+	ai_peace.set("is_predator", false)
+	ai_peace.set("genome", gen.call("build_genome", 424242, 1, false, 0) as Dictionary)
+	holder.add_child(ai_peace)
+
+	var ai_pred: CharacterBody2D = ai_scene.instantiate() as CharacterBody2D
+	ai_pred.set("cell_tier", 1)
+	ai_pred.set("is_predator", true)
+	ai_pred.set("genome", gen.call("build_genome", 424243, 1, true, 0) as Dictionary)
+	holder.add_child(ai_pred)
+	await process_frame
+
+	assert_true(float(ai_peace.get("max_health")) >= 30.0, "peaceful tier 1 NPC HP >= 30 (%.1f)" % float(ai_peace.get("max_health")))
+	assert_true(float(ai_pred.get("max_health")) >= 45.0, "predator tier 1 NPC HP >= 45 (%.1f)" % float(ai_pred.get("max_health")))
+
+	# 2. Presencia de las 6 mutaciones nuevas en 300 genomas NPC (tiers 3-5)
+	var new_ids: Array[StringName] = [&"cilia_band", &"tail_fin", &"armor_plate", &"stinger", &"compound_eye", &"electro_organ"]
+	var seen_new: Dictionary[StringName, bool] = {}
+	for i: int in range(300):
+		var tier_n: int = 3 + (i % 3)
+		var g: Dictionary = gen.call("build_genome", 61000 + i * 41, tier_n, (i % 2) == 0, i % 4) as Dictionary
+		var placed: Array = (g["design"] as Dictionary)["placed_parts"] as Array
+		for item: Variant in placed:
+			var pid: StringName = (item as Dictionary)["part_id"] as StringName
+			if new_ids.has(pid):
+				seen_new[pid] = true
+	for nid: StringName in new_ids:
+		assert_true(seen_new.has(nid), "new mutation spawned in NPC sweep: %s" % str(nid))
+
+	# 3. Saturación por saltos de crecimiento del jugador
+	assert_true(is_equal_approx(float(gs.call("get_entity_saturation", 1)), 1.0), "tier 1 edible sat == 1.0 at start")
+	assert_true(is_equal_approx(float(gs.call("get_entity_saturation", 2)), 0.35), "tier 2 sat == 0.35 at start")
+	assert_true(is_equal_approx(float(gs.call("get_entity_saturation", 3)), 0.12), "tier 3 sat == 0.12 at start")
+
+	var step_events: Array[int] = [0]
+	var step_cb: Callable = func(_t: int, _s: int) -> void: step_events[0] += 1
+	gs.growth_step_changed.connect(step_cb)
+
+	gs.call("add_biomass", 20.0)
+	var sat2_mid: float = float(gs.call("get_entity_saturation", 2))
+	var valid_step_mid: bool = is_equal_approx(sat2_mid, 0.5) or is_equal_approx(sat2_mid, 0.65) or is_equal_approx(sat2_mid, 0.8)
+	assert_true(sat2_mid > 0.35 and valid_step_mid, "tier 2 saturation jumps cleanly on growth (%.2f)" % sat2_mid)
+	assert_true(step_events[0] >= 1, "growth_step_changed emitted (%d)" % step_events[0])
+
+	gs.call("add_biomass", 55.0)
+	assert_eq(int(gs.scale_tier), 3, "player reached tier 3 after +75 biomass")
+	assert_true(is_equal_approx(float(gs.call("get_entity_saturation", 1)), 0.0), "tier 1 drops immediately to 0.0 sat at tier 3")
+	assert_true(is_equal_approx(float(gs.call("get_entity_saturation", 2)), 1.0), "tier 2 edible sat == 1.0 at tier 3")
+	assert_true(is_equal_approx(float(gs.call("get_entity_saturation", 3)), 1.0), "tier 3 edible sat == 1.0 at tier 3")
+	var sat4: float = float(gs.call("get_entity_saturation", 4))
+	var valid_sat4: bool = is_equal_approx(sat4, 0.35) or is_equal_approx(sat4, 0.5) or is_equal_approx(sat4, 0.65) or is_equal_approx(sat4, 0.8)
+	assert_true(valid_sat4, "tier 4 sat in discrete step set at tier 3 (%.2f)" % sat4)
+
+	if gs.growth_step_changed.is_connected(step_cb):
+		gs.growth_step_changed.disconnect(step_cb)
+
+	# 4. Aplicación real de saturación en FoodChunk y AICell (jugador en tier 3)
+	var fc_old: Area2D = food_scene.instantiate() as Area2D
+	fc_old.set("food_tier", 1)
+	holder.add_child(fc_old)
+
+	var ai_t3: CharacterBody2D = ai_scene.instantiate() as CharacterBody2D
+	ai_t3.set("cell_tier", 3)
+	ai_t3.set("is_predator", false)
+	holder.add_child(ai_t3)
+
+	var ai_t4: CharacterBody2D = ai_scene.instantiate() as CharacterBody2D
+	ai_t4.set("cell_tier", 4)
+	ai_t4.set("is_predator", true)
+	holder.add_child(ai_t4)
+	await process_frame
+
+	assert_true(is_equal_approx(float(fc_old.get("saturation_level")), 0.0), "tier 1 FoodChunk saturation_level == 0.0 at tier 3")
+	var fc_mat: ShaderMaterial = (fc_old.get_node("Sprite2D") as Sprite2D).material as ShaderMaterial
+	assert_true(fc_mat != null and is_equal_approx(float(fc_mat.get_shader_parameter("saturation")), 0.0), "FoodChunk shader saturation == 0.0")
+
+	var vis_t3: Node2D = ai_t3.get_node("CellVisual") as Node2D
+	var vis_t4: Node2D = ai_t4.get_node("CellVisual") as Node2D
+	var sat_t3_vis: float = float(vis_t3.get("saturation_level"))
+	var sat_t4_vis: float = float(vis_t4.get("saturation_level"))
+	assert_true(is_equal_approx(sat_t3_vis, 1.0), "tier 3 AICell CellVisual saturation == 1.0")
+	assert_true(sat_t4_vis > 0.0 and sat_t4_vis < 1.0, "tier 4 AICell CellVisual saturation partial (%.2f)" % sat_t4_vis)
+	var t4_mat: ShaderMaterial = vis_t4.material as ShaderMaterial
+	assert_true(t4_mat != null and is_equal_approx(float(t4_mat.get_shader_parameter("saturation")), sat_t4_vis), "tier 4 AICell shader material matches saturation_level")
 
 	holder.queue_free()
 	await process_frame

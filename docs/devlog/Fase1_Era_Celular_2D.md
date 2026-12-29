@@ -13,12 +13,12 @@ aliases:
 
 # Devlog — Fase 1: *Vertical Slice* de la Era Celular 2D
 
-> [!success] Estado: Fase 1 Completada (v1.6 — NPCs Procedurales por Estrato) y verificada en **Godot 4.8-stable**
+> [!success] Estado: Fase 1 Completada (v1.7 — NPCs Resistentes, 15 Mutaciones y Saturación por Comestibilidad) y verificada en **Godot 4.8-stable**
 > - **Proyecto Godot:** `game/project.godot`
-> - **Pruebas headless:** `125 passed, 0 failed` (`res://tests/test_era1_core.gd`)
+> - **Pruebas headless:** `154 passed, 0 failed` (`res://tests/test_era1_core.gd`)
 > - **Compilación de scripts:** `20 scripts checked, 0 broken`
 > - **Buses de audio:** `Master, SFX, Ambient` (`unknown bus references: 0`)
-> - **Shaders:** `Compiled 2 shaders` (0 `SHADER ERROR`)
+> - **Shaders:** `Compiled 3 shaders` (0 `SHADER ERROR`)
 > - **Smoke runs:** `cell_world.tscn`, `main_menu.tscn` y `cell_editor.tscn` sin `SCRIPT ERROR` ni `ERROR:`
 >
 > Relacionados: [[00_Inicio_MOC]] · [[GDD_PROYECTO]] · [[godot4_documentacion]] · [[spore_mecanicas]] · [[era_celular_galeria]] · [[ui_paletas_galeria]]
@@ -78,7 +78,7 @@ flowchart TD
 
 ---
 
-## 3. Catálogo de Partes (`Resource .tres` — 9 partes)
+## 3. Catálogo de Partes (`Resource .tres` — 15 partes)
 
 | ID | Nombre | Categoría | Dieta | Coste ADN | Bonificaciones / Habilidades |
 | :--- | :--- | :--- | :--- | :---: | :--- |
@@ -86,11 +86,17 @@ flowchart TD
 | `mouth_jaw` | Mandíbula Primitiva | Boca | Carnívoro | 15 | +10 Ataque |
 | `mouth_proboscis` | Probóscide Mixta | Boca | Omnívoro | 25 | +5 Salud, +5 Ataque |
 | `flagellum` | Flagelo Impulsor | Propulsión | — | 10 | +55 Vel, +1.5 Giro |
+| `cilia_band` | Banda de Cilios | Propulsión | — | 12 | +28 Vel, +2.5 Giro |
+| `tail_fin` | Aleta Caudal | Propulsión | — | 18 | +42 Vel, +1.0 Giro, +60 Impulso |
 | `jet_nozzle` | Chorro Propulsor | Propulsión | — | 20 | +35 Vel, +140 Impulso, -0.25s CD Impulso |
 | `spike` | Púas Quitinosas | Defensa / Ataque | — | 15 | +20 Salud, +14 Ataque |
+| `armor_plate` | Placa Quitinosa | Defensa / Ataque | — | 18 | +38 Salud |
 | `toxin_gland` | Glándula Tóxica | Defensa / Ataque | — | 20 | +10 Salud, **Nube Tóxica (`Q` / Clic der.)** |
+| `stinger` | Aguijón Perforante | Defensa / Ataque | — | 22 | +4 Salud, +22 Ataque |
+| `electro_organ` | Órgano Eléctrico | Defensa / Ataque | — | 24 | +12 Salud, +12 Ataque |
 | `eyespot` | Ocelo Sensorial | Sensor | — | 10 | +12% Visión (zoom) |
 | `chemoreceptor` | Cilio Quimiorreceptor | Sensor | — | 15 | +8% Visión, **Guía hacia comida cercana** |
+| `compound_eye` | Ojo Compuesto | Sensor | — | 20 | +18% Visión |
 
 > [!tip] Regla fiel a *Spore*
 > Combinar **Boca de Filtro** + **Mandíbula Primitiva** convierte automáticamente a la célula en **Omnívora**, y quitar cualquier parte (conservando al menos 1 boca) devuelve el **100% del ADN**.
@@ -201,7 +207,28 @@ flowchart TD
 - [x] **Verificación headless (`test_procedural_npc_cells_and_tier_mutations`)**:
   - Barrido de **200 semillas** con `0` fallos de determinismo, crecimiento estrictamente monótono de mutaciones (`Tier 1 < Tier 2 < Tier 3 < Tier 4 < Tier 5`), `7` arquetipos, `5` patrones, cilios ON/OFF y `>= 30` colores distintos confirmados.
 
-## 10. Siguiente Hito — Fase 2 (Era Criatura 3D)
+## 10. Iteración 1.7 Completada — NPCs Más Resistentes, 6 Mutaciones Nuevas y Saturación por Comestibilidad
+
+- [x] **Mayor resistencia de organismos NPC (`ai_cell.gd`)**:
+  - Vida base reforzada de `22/34` → **`40/56`** (mínimo `26.0`, y multiplicador `1.6x` sobre los bonos de salud por mutación/silueta) para combates más tácticos y menos letales de un solo toque.
+- [x] **6 nuevas mutaciones jugables y procedurales (`resources/cell_parts/*.tres`, `part_catalog.gd`, `cell_visual.gd`, `procedural_cell_gen.gd`)**:
+  - `cilia_band` (**Banda de Cilios**), `tail_fin` (**Aleta Caudal**), `armor_plate` (**Placa Quitinosa**), `stinger` (**Aguijón Perforante**), `compound_eye` (**Ojo Compuesto**) y `electro_organ` (**Órgano Eléctrico**). Catálogo total: **15 partes** con geometría entintada propia y presencia confirmada en los genomas NPC.
+- [x] **Saturación cromática por saltos de comestibilidad (`game_state.gd`, `cell_saturation.gdshader`, `organic_pulse.gdshader`, `cell_visual.gd`, `ai_cell.gd`, `food_chunk.gd`, `cell_world.gd`)**:
+  - `GameState` expone `SATURATION_STEPS = 4`, `continuous_tier`, `growth_step_changed`, `get_growth_step()`, `is_tier_edible()` y `get_entity_saturation(entity_tier)`.
+  - Al cambiar de escalón de crecimiento (`growth_step_changed`), `CellWorld` refresca el shader de todas las células IA y partículas de comida en vivo:
+
+| Diferencia (`entidad - jugador`) | Saturación de color | Lectura visual |
+| :---: | :---: | :--- |
+| `<= -2` | **`0%`** (caída inmediata) | Totalmente desaturado; ya demasiado pequeño para comer |
+| `-1` o `0` | **`100%`** | Colores vívidos; comestible / interactuable |
+| `+1` | **`35% / 50% / 65% / 80%`** | Gana saturación en 4 saltos discretos al crecer |
+| `+2` | **`12% / 17% / 22% / 27%`** | Apagado lejano con ligero avance |
+| `>= +3` | **`6%`** | Silueta casi grisácea |
+
+- [x] **Verificación headless (`test_npc_health_mutations_and_saturation`)**:
+  - Comprueba vida reforzada (`>= 30` pacífico, `>= 45` depredador en Estrato 1), aparición de las 6 mutaciones nuevas en 300 genomas NPC, saltos discretos de saturación, caída inmediata a `0.0` en Estrato `-2` y actualización real de los uniforms `saturation` en `FoodChunk` y `AICell`.
+
+## 11. Siguiente Hito — Fase 2 (Era Criatura 3D)
 
 - [ ] Prototipar escena 3D en `game/src/era_creature/` usando el renderizador **Forward+**.
 - [ ] Implementar shader *Borderlands* 3D (`hint_depth_texture` + `hint_normal_roughness_texture` o *Inverted Hull* con tinta `#2B1E16`).
