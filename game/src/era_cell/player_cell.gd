@@ -277,7 +277,7 @@ func _on_combat_body_entered(body: Node2D) -> void:
 			camera.add_trauma(0.22)
 		visual.play_eat_pulse()
 
-	if enemy.is_predator and tier_delta >= 0:
+	if (enemy.is_predator or enemy.has_defensive_spikes) and enemy.attack_damage > 0.0 and tier_delta >= 0:
 		var incoming_mult: float = 1.35 if tier_delta == 1 else 1.0
 		take_damage(enemy.attack_damage * incoming_mult, -dir_to_enemy)
 

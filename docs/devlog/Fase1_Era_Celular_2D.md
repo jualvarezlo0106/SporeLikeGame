@@ -13,10 +13,10 @@ aliases:
 
 # Devlog — Fase 1: *Vertical Slice* de la Era Celular 2D
 
-> [!success] Estado: Fase 1 Completada (v1.5 — Editor Celular Interactivo estilo *Spore*) y verificada en **Godot 4.8-stable**
+> [!success] Estado: Fase 1 Completada (v1.6 — NPCs Procedurales por Estrato) y verificada en **Godot 4.8-stable**
 > - **Proyecto Godot:** `game/project.godot`
-> - **Pruebas headless:** `108 passed, 0 failed` (`res://tests/test_era1_core.gd`)
-> - **Compilación de scripts:** `19 scripts checked, 0 broken`
+> - **Pruebas headless:** `125 passed, 0 failed` (`res://tests/test_era1_core.gd`)
+> - **Compilación de scripts:** `20 scripts checked, 0 broken`
 > - **Buses de audio:** `Master, SFX, Ambient` (`unknown bus references: 0`)
 > - **Shaders:** `Compiled 2 shaders` (0 `SHADER ERROR`)
 > - **Smoke runs:** `cell_world.tscn`, `main_menu.tscn` y `cell_editor.tscn` sin `SCRIPT ERROR` ni `ERROR:`
@@ -57,6 +57,7 @@ flowchart TD
   - `src/core/game_state.gd` — Autoload de estado evolutivo, señales tipadas, dieta dinámica, reembolso 100% ADN y cálculo de rasgo de consecuencia (Verde/Azul/Rojo).
 - **Era Celular 2D (`src/era_cell/`):**
   - `microbial_world_gen.gd` — Generador procedural infinito determinista por semilla (`FastNoiseLite` dual: temperatura + nutrientes) con 4 biomas y datos separados del render.
+  - `procedural_cell_gen.gd` — Generador determinista de genomas NPC (`7` arquetipos de silueta, paletas HSV moduladas por rol/bioma, `5` patrones, cilios y mutaciones anatómicas escaladas estrictamente por estrato `1..6`).
   - `food_chunk.gd/.tscn`, `cell_visual.gd`, `cell_camera.gd`, `soup_background.gd` (props entintados por bioma + parallax con culling), `player_cell.gd/.tscn` (movimiento infinito + ceremonia de mutación), `ai_cell.gd/.tscn` (FSM + estratos), `toxin_cloud.gd/.tscn`, `cell_world.gd/.tscn` (streaming de chunks `3x3`/`5x5`).
 - **UI (`ui/`):**
   - `main_menu.gd/.tscn`, `cell_hud.gd/.tscn`, `cell_editor_canvas.gd` (lienzo interactivo de placa de Petri con 5 nodos de esculpido, *ghost preview*, simetría y rotación), `cell_editor.gd/.tscn`.
@@ -177,7 +178,30 @@ flowchart TD
   - Panel izquierdo de pestañas (**Piezas** con filtros por categoría y botón `+` de acceso rápido / **Forma y Pintura** con deslizadores sincronizados, paletas de 8 colores de membrana y 8 de núcleo, 5 patrones y cilios), barra inspectora de pieza seleccionada y lista individual de piezas equipadas.
   - Verificación de layout responsivo **sin recortes ni desbordes** en `1280x720` y `1152x648` con foco inicial garantizado.
 
-## 9. Siguiente Hito — Fase 2 (Era Criatura 3D)
+## 9. Iteración 1.6 Completada — Organismos NPC Procedurales Escalados por Estrato
+
+- [x] **Generador determinista de genomas (`procedural_cell_gen.gd`)**:
+  - RNG dedicado por semilla de especie (`species_seed`), separado del `eco_rng` del chunk para no alterar las densidades del mundo.
+  - **7 arquetipos morfológicos** (`proto_sphere`, `torpedo`, `teardrop`, `flask`, `shield`, `hourglass`, `ribbon`) con transición suave desde silueta embrionaria en Estrato 1 hasta morfología plena en Estratos 3+.
+  - **Paletas procedurales HSV** con diferenciación clara de rol (cálidas/venenosas en depredadores, botánicas/minerales en herbívoros/omnívoros), matiz de bioma, `5` patrones (`0..4`) y cilios opcionales.
+  - **Escalado progresivo de mutaciones por tamaño (`cell_tier` `1..6`):**
+
+| Estrato | Mutaciones extra | Piezas totales | Partes desbloqueadas |
+| :---: | :---: | :---: | :--- |
+| **1** (micro) | `0–1` | `1–2` | Boca base + `flagellum`, `eyespot`, `spike` (depredador) |
+| **2** (pequeño) | `1–2` | `2–3` | + `chemoreceptor`, `spike` defensiva (herbívoro) |
+| **3** (mediano) | `2–4` | `3–5` | + `mouth_proboscis`, `jet_nozzle`, `toxin_gland`, bocas dobles |
+| **4** (grande) | `4–5` | `5–6` | Morfología compleja sin solapamientos |
+| **5** (muy grande) | `5–7` | `6–8` | Alta especialización + colisiones ajustadas |
+| **6** (coloso) | `6–8` | `7–9` | Fauna abisal máxima |
+
+- [x] **Integración física y de combate (`microbial_world_gen.gd`, `cell_world.gd`, `ai_cell.gd`, `player_cell.gd`)**:
+  - `AICell` aplica `visual.apply_cell_design(genome["design"])`, duplica su propio `CircleShape2D` escalado a sus proporciones y recibe bonos reales de velocidad, salud, ataque y visión según sus mutaciones y silueta.
+  - Los NPCs herbívoros grandes que desarrollan púas (`has_defensive_spikes`) infligen daño defensivo al contacto si el jugador los embiste.
+- [x] **Verificación headless (`test_procedural_npc_cells_and_tier_mutations`)**:
+  - Barrido de **200 semillas** con `0` fallos de determinismo, crecimiento estrictamente monótono de mutaciones (`Tier 1 < Tier 2 < Tier 3 < Tier 4 < Tier 5`), `7` arquetipos, `5` patrones, cilios ON/OFF y `>= 30` colores distintos confirmados.
+
+## 10. Siguiente Hito — Fase 2 (Era Criatura 3D)
 
 - [ ] Prototipar escena 3D en `game/src/era_creature/` usando el renderizador **Forward+**.
 - [ ] Implementar shader *Borderlands* 3D (`hint_depth_texture` + `hint_normal_roughness_texture` o *Inverted Hull* con tinta `#2B1E16`).

@@ -8,11 +8,11 @@
 
 ## Estado Actual del Proyecto
 
-- **Fase:** `Fase 1 Completada — Era Celular 2D v1.5 (Editor Celular Interactivo · Sopa Primordial)`
+- **Fase:** `Fase 1 Completada — Era Celular 2D v1.6 (NPCs Procedurales · Editor Interactivo · Sopa Primordial)`
 - **Repositorio oficial:** [github.com/jualvarezlo0106/SporeLikeGame](https://github.com/jualvarezlo0106/SporeLikeGame.git) (rama `main`)
 - **Motor gráfico decidido:** **Godot 4.8-stable** (2D nativo + 3D Forward+/Vulkan, GDScript 2.0)
 - **Stack creativo:** **Blender** · **Krita** · **Inkscape** · **Obsidian**
-- **Estado jugable:** Era Celular 2D v1.5 completa en `game/` (`108 passed, 0 failed`, 19 scripts OK, 2 shaders OK, 3 buses de audio OK, sweep de 200 semillas OK). Ver [Devlog Fase 1](docs/devlog/Fase1_Era_Celular_2D.md).
+- **Estado jugable:** Era Celular 2D v1.6 completa en `game/` (`125 passed, 0 failed`, 20 scripts OK, 2 shaders OK, 3 buses de audio OK, sweep de 200 semillas OK). Ver [Devlog Fase 1](docs/devlog/Fase1_Era_Celular_2D.md).
 
 ---
 

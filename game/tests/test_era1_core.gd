@@ -23,6 +23,7 @@ func _initialize() -> void:
 		"test_stratum_ecology_filtering",
 		"test_reduced_density_and_dna_economy",
 		"test_interactive_cell_editor_design_and_placement",
+		"test_procedural_npc_cells_and_tier_mutations",
 		"test_player_movement_and_eating",
 		"test_ui_layout_and_focus",
 	]:
@@ -362,6 +363,122 @@ func test_reduced_density_and_dna_economy() -> bool:
 	gs.call("add_biomass", 50.0) # Tier >= 2
 	var micro_yield: Dictionary = gs.call("evaluate_food_yield", int(gs.scale_tier) - 1, 4.5, 1)
 	assert_eq(int(micro_yield["dna"]), 0, "1-DNA food drops to 0 DNA once player outgrows it")
+	return true
+
+
+func test_procedural_npc_cells_and_tier_mutations() -> bool:
+	var gen_script: Script = load("res://src/era_cell/procedural_cell_gen.gd") as Script
+	var gen: RefCounted = gen_script.new() as RefCounted
+	var catalog: Node = root.get_node("PartCatalog")
+
+	# 1. Determinismo en 200 semillas
+	var det_failures: int = 0
+	for s: int in range(200):
+		var g1: Dictionary = gen.call("build_genome", s * 31 + 7, (s % 5) + 1, (s % 2) == 0, s % 4) as Dictionary
+		var g2: Dictionary = gen.call("build_genome", s * 31 + 7, (s % 5) + 1, (s % 2) == 0, s % 4) as Dictionary
+		if JSON.stringify(g1) != JSON.stringify(g2):
+			det_failures += 1
+	assert_eq(det_failures, 0, "200-seed procedural NPC genome sweep is deterministic")
+
+	# 2. Escalado progresivo de mutaciones por estrato (Tiers 1 a 5)
+	var avg_parts: Array[float] = []
+	var t1_in_range: bool = true
+	var t5_in_range: bool = true
+	var all_have_mouth: bool = true
+
+	for tier: int in range(1, 6):
+		var sum_parts: int = 0
+		for i: int in range(60):
+			var g: Dictionary = gen.call("build_genome", 5000 + tier * 1000 + i * 19, tier, (i % 3) == 0, i % 4) as Dictionary
+			var design: Dictionary = g["design"] as Dictionary
+			var placed: Array = design["placed_parts"] as Array
+			var count: int = placed.size()
+			sum_parts += count
+			if tier == 1 and (count < 1 or count > 2):
+				t1_in_range = false
+			if tier == 5 and (count < 6 or count > 8):
+				t5_in_range = false
+			var has_mouth: bool = false
+			for item: Variant in placed:
+				var p_id: StringName = (item as Dictionary)["part_id"] as StringName
+				var part_res: CellPartData = catalog.get_part(p_id)
+				if part_res != null and part_res.category == CellPartData.PartCategory.MOUTH:
+					has_mouth = true
+					break
+			if not has_mouth:
+				all_have_mouth = false
+		avg_parts.append(float(sum_parts) / 60.0)
+
+	assert_true(t1_in_range, "tier 1 NPCs always have 1..2 total parts (0..1 extra mutations)")
+	assert_true(avg_parts[0] < 1.85, "tier 1 average parts %.2f < 1.85" % avg_parts[0])
+	assert_true(t5_in_range, "tier 5 NPCs always have 6..8 total parts (5..7 extra mutations)")
+	assert_true(avg_parts[4] >= 6.2, "tier 5 average parts %.2f >= 6.2" % avg_parts[4])
+	assert_true(all_have_mouth, "100% of procedural NPCs keep at least 1 MOUTH part")
+	var monotonic: bool = (
+		avg_parts[0] < avg_parts[1]
+		and avg_parts[1] < avg_parts[2]
+		and avg_parts[2] < avg_parts[3]
+		and avg_parts[3] < avg_parts[4]
+	)
+	assert_true(
+		monotonic,
+		"NPC mutations scale strictly with size/tier (%.2f < %.2f < %.2f < %.2f < %.2f)" % [
+			avg_parts[0], avg_parts[1], avg_parts[2], avg_parts[3], avg_parts[4]
+		]
+	)
+
+	# 3. Diversidad de formas, patrones, cilios y colores
+	var seen_archetypes: Dictionary[String, bool] = {}
+	var seen_patterns: Dictionary[int, bool] = {}
+	var seen_cilia: Dictionary[bool, bool] = {}
+	var seen_colors: Dictionary[String, bool] = {}
+
+	for i: int in range(120):
+		var tier_d: int = 3 + (i % 3)
+		var g: Dictionary = gen.call("build_genome", 90000 + i * 73, tier_d, (i % 2) == 0, i % 4) as Dictionary
+		seen_archetypes[str(g["archetype"])] = true
+		var app: Dictionary = (g["design"] as Dictionary)["appearance"] as Dictionary
+		seen_patterns[int(app["pattern_id"])] = true
+		seen_cilia[bool(app["show_cilia"])] = true
+		var col: Color = app["body_color"] as Color
+		seen_colors["%d_%d_%d" % [int(col.r * 50.0), int(col.g * 50.0), int(col.b * 50.0)]] = true
+
+	assert_eq(seen_archetypes.size(), 7, "all 7 body archetypes generated (%d)" % seen_archetypes.size())
+	assert_eq(seen_patterns.size(), 5, "all 5 coat patterns generated (%d)" % seen_patterns.size())
+	assert_eq(seen_cilia.size(), 2, "both cilia ON and OFF variants generated")
+	assert_true(seen_colors.size() >= 30, "diverse procedural membrane colors (%d >= 30)" % seen_colors.size())
+
+	# 4. Integración real en AICell (instancias independientes, diseño custom y escalado real)
+	var holder: Node2D = Node2D.new()
+	root.add_child(holder)
+	var ai_scene: PackedScene = load("res://src/era_cell/ai_cell.tscn") as PackedScene
+
+	var ai_small: CharacterBody2D = ai_scene.instantiate() as CharacterBody2D
+	ai_small.set("cell_tier", 1)
+	ai_small.set("is_predator", false)
+	ai_small.set("genome", gen.call("build_genome", 77701, 1, false, 0) as Dictionary)
+	holder.add_child(ai_small)
+
+	var ai_large: CharacterBody2D = ai_scene.instantiate() as CharacterBody2D
+	ai_large.set("cell_tier", 5)
+	ai_large.set("is_predator", true)
+	ai_large.set("genome", gen.call("build_genome", 77705, 5, true, 1) as Dictionary)
+	holder.add_child(ai_large)
+	await process_frame
+
+	var vis_small: Node2D = ai_small.get_node("CellVisual") as Node2D
+	var vis_large: Node2D = ai_large.get_node("CellVisual") as Node2D
+	assert_eq(bool(vis_small.get("use_custom_design")), true, "small AICell uses procedural design")
+	assert_eq(bool(vis_large.get("use_custom_design")), true, "large AICell uses procedural design")
+	assert_true(int(ai_large.get("mutation_count")) > int(ai_small.get("mutation_count")), "large AICell has more mutations than small")
+	assert_true(float(ai_large.get("max_health")) > float(ai_small.get("max_health")), "large AICell has more HP than small")
+	assert_true(ai_large.scale.x > ai_small.scale.x * 2.0, "large AICell scales noticeably larger than small")
+	var col_s: Shape2D = (ai_small.get_node("CollisionShape2D") as CollisionShape2D).shape
+	var col_l: Shape2D = (ai_large.get_node("CollisionShape2D") as CollisionShape2D).shape
+	assert_true(col_s != col_l, "AICell instances duplicate their own CollisionShape2D")
+
+	holder.queue_free()
+	await process_frame
 	return true
 
 

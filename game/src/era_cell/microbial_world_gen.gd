@@ -197,17 +197,21 @@ func generate_chunk_data(cx: int, cy: int, chunk_size: float, player_tier: int) 
 		})
 
 	var cells: Array[Dictionary] = []
-	for _i: int in cell_count:
+	for idx: int in cell_count:
 		var pos: Vector2 = origin + Vector2(
 			eco_rng.randf_range(100.0, chunk_size - 100.0),
 			eco_rng.randf_range(100.0, chunk_size - 100.0)
 		)
 		var tier: int = _pick_relative_tier(eco_rng, player_tier, false)
 		var is_pred: bool = eco_rng.randf() < pred_chance
+		var species_seed: int = compute_chunk_seed(cx, cy, 911 + idx * 137 + tier * 53 + (17 if is_pred else 0))
+		var genome: Dictionary = ProceduralCellGen.generate_genome(species_seed, tier, is_pred, int(biome))
 		cells.append({
 			"pos": pos,
 			"is_predator": is_pred,
 			"tier": tier,
+			"species_seed": species_seed,
+			"genome": genome,
 		})
 
 	return {

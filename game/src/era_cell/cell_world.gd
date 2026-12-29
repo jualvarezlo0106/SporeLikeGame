@@ -17,6 +17,7 @@ var _pending_mutation: bool = false
 var _pending_from_scale: float = 1.0
 var _pending_to_scale: float = 1.0
 var _pending_new_tier: int = 1
+var _dynamic_spawn_seq: int = 0
 
 @onready var caustics_rect: ColorRect = $BackdropLayer/CausticsRect
 @onready var soup_bg: SoupBackground = $SoupBackground
@@ -139,7 +140,8 @@ func _load_chunk(coord: Vector2i) -> void:
 		var pos: Vector2 = c_data["pos"]
 		if player != null and pos.distance_to(player.global_position) < 220.0 * GameState.organism_scale:
 			continue
-		var ai: AICell = _spawn_ai_cell(bool(c_data["is_predator"]), pos, int(c_data["tier"]), coord)
+		var ai_genome: Dictionary = c_data.get("genome", {}) as Dictionary
+		var ai: AICell = _spawn_ai_cell(bool(c_data["is_predator"]), pos, int(c_data["tier"]), coord, ai_genome)
 		spawned_cells.append(ai)
 
 	_loaded_chunks[coord] = {
@@ -242,7 +244,11 @@ func _refresh_stratum_population() -> void:
 		var dist: float = randf_range(520.0, view_range * 0.9)
 		var pos: Vector2 = player.global_position + Vector2.from_angle(ang) * dist
 		var is_pred: bool = randf() < 0.36
-		var ai: AICell = _spawn_ai_cell(is_pred, pos, p_tier, center)
+		_dynamic_spawn_seq += 1
+		var dyn_seed: int = world_gen.compute_chunk_seed(center.x, center.y, 4099 + _dynamic_spawn_seq * 97)
+		var biome_id: int = int(world_gen.get_biome_at(pos))
+		var dyn_genome: Dictionary = ProceduralCellGen.generate_genome(dyn_seed, p_tier, is_pred, biome_id)
+		var ai: AICell = _spawn_ai_cell(is_pred, pos, p_tier, center, dyn_genome)
 		if _loaded_chunks.has(center):
 			(_loaded_chunks[center]["cells"] as Array).append(ai)
 
@@ -285,12 +291,13 @@ func _spawn_food(is_meat: bool, pos: Vector2, tier: int, biomass_val: float, dna
 	return chunk
 
 
-func _spawn_ai_cell(predator: bool, pos: Vector2, tier: int, coord: Vector2i) -> AICell:
+func _spawn_ai_cell(predator: bool, pos: Vector2, tier: int, coord: Vector2i, genome_data: Dictionary = {}) -> AICell:
 	var ai: AICell = AI_CELL_SCENE.instantiate() as AICell
 	ai.position = pos
 	ai.is_predator = predator
 	ai.cell_tier = maxi(1, tier)
 	ai.chunk_coord = coord
+	ai.genome = genome_data
 	ai.defeated.connect(_on_ai_defeated)
 	ai_container.add_child(ai)
 	return ai
