@@ -16,8 +16,8 @@
       "x": 480,
       "y": -40,
       "width": 440,
-      "height": 470,
-      "label": "Tecnología y Godot 4",
+      "height": 640,
+      "label": "Tecnología, Godot 4 y Devlog",
       "color": "5"
     },
     {
@@ -34,7 +34,7 @@
       "id": "1000000000000004",
       "type": "group",
       "x": 480,
-      "y": 490,
+      "y": 650,
       "width": 440,
       "height": 670,
       "label": "Arte y Estilo Borderlands",
@@ -110,6 +110,16 @@
       "color": "5"
     },
     {
+      "id": "2000000000000010",
+      "type": "file",
+      "x": 520,
+      "y": 420,
+      "width": 360,
+      "height": 150,
+      "file": "devlog/Fase1_Era_Celular_2D.md",
+      "color": "5"
+    },
+    {
       "id": "2000000000000006",
       "type": "file",
       "x": 1040,
@@ -142,7 +152,7 @@
       "id": "2000000000000009",
       "type": "file",
       "x": 520,
-      "y": 550,
+      "y": 710,
       "width": 360,
       "height": 180,
       "file": "referencias/arte_estilo_borderlands.md",
@@ -152,7 +162,7 @@
       "id": "200000000000000a",
       "type": "file",
       "x": 520,
-      "y": 760,
+      "y": 920,
       "width": 360,
       "height": 170,
       "file": "referencias/arte_ideas/README.md",
@@ -162,7 +172,7 @@
       "id": "200000000000000f",
       "type": "text",
       "x": 520,
-      "y": 960,
+      "y": 1120,
       "width": 360,
       "height": 170,
       "color": "1",
@@ -299,6 +309,22 @@
       "fromSide": "bottom",
       "toNode": "200000000000000c",
       "toSide": "top"
+    },
+    {
+      "id": "300000000000000e",
+      "fromNode": "2000000000000005",
+      "fromSide": "bottom",
+      "toNode": "2000000000000010",
+      "toSide": "top",
+      "label": "implementado"
+    },
+    {
+      "id": "300000000000000f",
+      "fromNode": "2000000000000002",
+      "fromSide": "right",
+      "toNode": "2000000000000010",
+      "toSide": "left",
+      "label": "Vertical Slice"
     }
   ]
 }

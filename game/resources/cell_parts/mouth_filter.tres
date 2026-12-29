@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CellPartData" format=3]
+
+[ext_resource type="Script" path="res://src/resources/cell_part_data.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"mouth_filter"
+display_name = "Boca de Filtro"
+description = "Filtra microalgas y flora marina con eficiencia. Permite dieta Herbívora."
+category = 0
+diet_grant = 1
+dna_cost = 10
+speed_bonus = 5.0
+turn_bonus = 0.0
+health_bonus = 5.0
+attack_bonus = 0.0
+vision_bonus = 0.0
+accent_color = Color(0.42, 0.557, 0.459, 1)

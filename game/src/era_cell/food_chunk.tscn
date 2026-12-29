@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://src/era_cell/food_chunk.gd" id="1_food"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_food"]
+radius = 14.0
+
+[node name="FoodChunk" type="Area2D" groups=["food_chunks"]]
+collision_layer = 2
+collision_mask = 0
+monitoring = false
+script = ExtResource("1_food")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_food")

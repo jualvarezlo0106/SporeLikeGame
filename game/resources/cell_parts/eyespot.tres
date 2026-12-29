@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CellPartData" format=3]
+
+[ext_resource type="Script" path="res://src/resources/cell_part_data.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"eyespot"
+display_name = "Ocelo Sensorial"
+description = "Órgano fotosensible primitivo que amplía el campo de visión y anticipa peligros."
+category = 3
+diet_grant = 0
+dna_cost = 10
+speed_bonus = 0.0
+turn_bonus = 0.0
+health_bonus = 0.0
+attack_bonus = 0.0
+vision_bonus = 0.12
+accent_color = Color(1, 0.784, 0.216, 1)

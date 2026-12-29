@@ -1,0 +1,118 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/main_menu.gd" id="1_menu"]
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.14, 0.32, 0.37, 1)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(640, 0)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="CenterContainer/Card"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Title" type="Label" parent="CenterContainer/Card/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 36
+text = "SporeLikeGame"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="CenterContainer/Card/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "Fase 1 — Vertical Slice: Era Celular 2D"
+horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="CenterContainer/Card/VBox"]
+layout_mode = 2
+
+[node name="DietPrompt" type="Label" parent="CenterContainer/Card/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Elige tu dieta primordial:"
+horizontal_alignment = 1
+
+[node name="DietButtons" type="HBoxContainer" parent="CenterContainer/Card/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="HerbivoreButton" type="Button" parent="CenterContainer/Card/VBox/DietButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 44)
+layout_mode = 2
+toggle_mode = true
+text = "Herbívoro"
+
+[node name="CarnivoreButton" type="Button" parent="CenterContainer/Card/VBox/DietButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 44)
+layout_mode = 2
+toggle_mode = true
+text = "Carnívoro"
+
+[node name="OmnivoreButton" type="Button" parent="CenterContainer/Card/VBox/DietButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(150, 44)
+layout_mode = 2
+toggle_mode = true
+button_pressed = true
+text = "Omnívoro"
+
+[node name="DietDescription" type="Label" parent="CenterContainer/Card/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+text = "Descripción de dieta..."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="ControlsHint" type="Label" parent="CenterContainer/Card/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Controles: WASD / Flechas para nadar · Espacio / Shift para impulso · E / Tab para Editor Celular"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Actions" type="HBoxContainer" parent="CenterContainer/Card/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="StartButton" type="Button" parent="CenterContainer/Card/VBox/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Comenzar Era Celular"
+
+[node name="QuitButton" type="Button" parent="CenterContainer/Card/VBox/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 48)
+layout_mode = 2
+text = "Salir"

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CellPartData" format=3]
+
+[ext_resource type="Script" path="res://src/resources/cell_part_data.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"spike"
+display_name = "Púas Quitinosas"
+description = "Placas defensivas afiladas. Protegen el cuerpo y dañan al embestir enemigos."
+category = 2
+diet_grant = 0
+dna_cost = 15
+speed_bonus = 0.0
+turn_bonus = 0.0
+health_bonus = 20.0
+attack_bonus = 14.0
+vision_bonus = 0.0
+accent_color = Color(0.722, 0.365, 0.22, 1)

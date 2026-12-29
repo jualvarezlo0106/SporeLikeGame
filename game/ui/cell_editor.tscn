@@ -1,0 +1,127 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://ui/cell_editor.gd" id="1_editor"]
+
+[node name="CellEditor" type="Control"]
+process_mode = 2
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_editor")
+
+[node name="Dim" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.11, 0.08, 0.06, 0.62)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(920, 520)
+layout_mode = 2
+
+[node name="MainVBox" type="VBoxContainer" parent="CenterContainer/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Header" type="HBoxContainer" parent="CenterContainer/Panel/MainVBox"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="CenterContainer/Panel/MainVBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 24
+text = "Editor Celular — Mutaciones"
+
+[node name="EditorDNALabel" type="Label" parent="CenterContainer/Panel/MainVBox/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "ADN disponible: 20"
+
+[node name="HSeparator" type="HSeparator" parent="CenterContainer/Panel/MainVBox"]
+layout_mode = 2
+
+[node name="Columns" type="HBoxContainer" parent="CenterContainer/Panel/MainVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 20
+
+[node name="CatalogCol" type="VBoxContainer" parent="CenterContainer/Panel/MainVBox/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="CatalogTitle" type="Label" parent="CenterContainer/Panel/MainVBox/Columns/CatalogCol"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "Catálogo de Partes"
+
+[node name="Scroll" type="ScrollContainer" parent="CenterContainer/Panel/MainVBox/Columns/CatalogCol"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="CatalogList" type="VBoxContainer" parent="CenterContainer/Panel/MainVBox/Columns/CatalogCol/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="VSeparator" type="VSeparator" parent="CenterContainer/Panel/MainVBox/Columns"]
+layout_mode = 2
+
+[node name="EquippedCol" type="VBoxContainer" parent="CenterContainer/Panel/MainVBox/Columns"]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="EquippedTitle" type="Label" parent="CenterContainer/Panel/MainVBox/Columns/EquippedCol"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "Partes Equipadas"
+
+[node name="EquippedList" type="VBoxContainer" parent="CenterContainer/Panel/MainVBox/Columns/EquippedCol"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="StatsBox" type="PanelContainer" parent="CenterContainer/Panel/MainVBox/Columns/EquippedCol"]
+layout_mode = 2
+
+[node name="StatsSummaryLabel" type="Label" parent="CenterContainer/Panel/MainVBox/Columns/EquippedCol/StatsBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "Estadísticas..."
+autowrap_mode = 2
+
+[node name="Footer" type="HBoxContainer" parent="CenterContainer/Panel/MainVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="StatusLabel" type="Label" parent="CenterContainer/Panel/MainVBox/Footer"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 13
+text = "Reembolso 100% de ADN al quitar partes."
+
+[node name="CloseEditorButton" type="Button" parent="CenterContainer/Panel/MainVBox/Footer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 44)
+layout_mode = 2
+text = "Volver al Océano"

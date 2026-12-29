@@ -8,11 +8,11 @@
 
 ## Estado Actual del Proyecto
 
-- **Fase:** `Fase 0 — Documentación, Obsidian, Skills, Arte Base y Repositorio Git`
+- **Fase:** `Fase 1 — Desarrollo Activo (Vertical Slice Era Celular 2D)`
 - **Repositorio oficial:** [github.com/jualvarezlo0106/SporeLikeGame](https://github.com/jualvarezlo0106/SporeLikeGame.git) (rama `main`)
-- **Motor gráfico decidido:** **Godot 4** (2D nativo + 3D Forward+/Vulkan, GDScript 2.0)
+- **Motor gráfico decidido:** **Godot 4.8-stable** (2D nativo + 3D Forward+/Vulkan, GDScript 2.0)
 - **Stack creativo:** **Blender** · **Krita** · **Inkscape** · **Obsidian**
-- **Objetivo inmediato:** Inicializar `game/` en Godot 4 y arrancar el primer prototipo jugable (*Vertical Slice* de la Era Celular 2D) usando la paleta oficial **Natural Taxonomy** y las referencias artísticas ya completas.
+- **Estado jugable:** *Vertical Slice* de la **Era Celular 2D** operativo en `game/` (`28 passed, 0 failed` en pruebas headless). Ver [Devlog Fase 1](docs/devlog/Fase1_Era_Celular_2D.md).
 
 ---
 
@@ -31,8 +31,26 @@ c:\Proyectos\SporeLikeGame\
 │   ├── TECNOLOGIAS_Y_MOTOR.md       # Comparativa y decisión oficial: Godot 4
 │   ├── GUIA_OBSIDIAN_Y_AGENTES.md   # Cómo usar Obsidian y el contexto para agentes
 │   └── referencias/                 # Godot 4, Spore, Ancestors, Borderlands + arte_ideas/
-└── game/                            # (Futura) carpeta del proyecto Godot 4
+└── game/                            # Proyecto Godot 4.8-stable (Era Celular 2D jugable + tests)
+    ├── project.godot                # Configuración principal (escena: res://ui/main_menu.tscn)
+    ├── resources/cell_parts/        # 6 partes modulares (.tres)
+    ├── src/core/                    # Autoloads PartCatalog y GameState
+    ├── src/era_cell/                # Escenas/scripts 2D (célula, IA, comida, sopa, mundo)
+    ├── ui/                          # Tema Natural Taxonomy, menú, HUD y editor celular
+    └── tests/                       # Pruebas headless SceneTree (test_era1_core.gd)
 ```
+
+---
+
+## Cómo Probar el Juego (Era Celular 2D)
+
+1. Abre **Godot 4.8** e importa `c:\Proyectos\SporeLikeGame\game\project.godot`.
+2. Pulsa **Play (F5)**. Controles: `WASD` / `Flechas` (nadar), `Espacio` / `Shift` (impulso), `E` / `Tab` (Editor Celular con reembolso 100% ADN).
+3. Pruebas automatizadas headless:
+   ```powershell
+   $GODOT = "C:\Users\juanj\Downloads\Godot_v4.8-stable_win64.exe\Godot_v4.8-stable_win64_console.exe"
+   & $GODOT --headless --path "c:\Proyectos\SporeLikeGame\game" --script res://tests/test_era1_core.gd
+   ```
 
 ---
 

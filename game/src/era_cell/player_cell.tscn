@@ -1,0 +1,47 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://src/era_cell/player_cell.gd" id="1_player"]
+[ext_resource type="Script" path="res://src/era_cell/cell_visual.gd" id="2_visual"]
+[ext_resource type="Script" path="res://src/era_cell/cell_camera.gd" id="3_camera"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 23.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_eat"]
+radius = 36.0
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_combat"]
+radius = 29.0
+
+[node name="PlayerCell" type="CharacterBody2D" groups=["player"]]
+collision_layer = 1
+collision_mask = 24
+motion_mode = 1
+script = ExtResource("1_player")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_body")
+
+[node name="CellVisual" type="Node2D" parent="."]
+script = ExtResource("2_visual")
+
+[node name="EatArea" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 6
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="EatArea"]
+shape = SubResource("CircleShape2D_eat")
+
+[node name="CombatArea" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 8
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CombatArea"]
+shape = SubResource("CircleShape2D_combat")
+
+[node name="CellCamera" type="Camera2D" parent="."]
+position_smoothing_enabled = true
+position_smoothing_speed = 6.0
+script = ExtResource("3_camera")
