@@ -1,0 +1,304 @@
+{
+  "nodes": [
+    {
+      "id": "1000000000000001",
+      "type": "group",
+      "x": -40,
+      "y": -40,
+      "width": 440,
+      "height": 860,
+      "label": "Diseño Central (Obsidian Vault)",
+      "color": "4"
+    },
+    {
+      "id": "1000000000000002",
+      "type": "group",
+      "x": 480,
+      "y": -40,
+      "width": 440,
+      "height": 470,
+      "label": "Tecnología y Godot 4",
+      "color": "5"
+    },
+    {
+      "id": "1000000000000003",
+      "type": "group",
+      "x": 1000,
+      "y": -40,
+      "width": 440,
+      "height": 680,
+      "label": "Referencias de Mecánicas",
+      "color": "2"
+    },
+    {
+      "id": "1000000000000004",
+      "type": "group",
+      "x": 480,
+      "y": 490,
+      "width": 440,
+      "height": 670,
+      "label": "Arte y Estilo Borderlands",
+      "color": "1"
+    },
+    {
+      "id": "1000000000000005",
+      "type": "group",
+      "x": -40,
+      "y": 880,
+      "width": 440,
+      "height": 620,
+      "label": "Skills Locales (.agents/skills/)",
+      "color": "6"
+    },
+    {
+      "id": "2000000000000001",
+      "type": "file",
+      "x": 0,
+      "y": 20,
+      "width": 360,
+      "height": 180,
+      "file": "00_Inicio_MOC.md",
+      "color": "4"
+    },
+    {
+      "id": "2000000000000002",
+      "type": "file",
+      "x": 0,
+      "y": 230,
+      "width": 360,
+      "height": 190,
+      "file": "GDD_PROYECTO.md",
+      "color": "4"
+    },
+    {
+      "id": "2000000000000003",
+      "type": "file",
+      "x": 0,
+      "y": 450,
+      "width": 360,
+      "height": 160,
+      "file": "GUIA_OBSIDIAN_Y_AGENTES.md"
+    },
+    {
+      "id": "200000000000000e",
+      "type": "file",
+      "x": 0,
+      "y": 640,
+      "width": 360,
+      "height": 150,
+      "file": "FLUJO_GIT_Y_COMMITS.md",
+      "color": "4"
+    },
+    {
+      "id": "2000000000000004",
+      "type": "file",
+      "x": 520,
+      "y": 20,
+      "width": 360,
+      "height": 170,
+      "file": "TECNOLOGIAS_Y_MOTOR.md",
+      "color": "5"
+    },
+    {
+      "id": "2000000000000005",
+      "type": "file",
+      "x": 520,
+      "y": 220,
+      "width": 360,
+      "height": 180,
+      "file": "referencias/godot4_documentacion.md",
+      "color": "5"
+    },
+    {
+      "id": "2000000000000006",
+      "type": "file",
+      "x": 1040,
+      "y": 20,
+      "width": 360,
+      "height": 160,
+      "file": "referencias/README.md"
+    },
+    {
+      "id": "2000000000000007",
+      "type": "file",
+      "x": 1040,
+      "y": 210,
+      "width": 360,
+      "height": 190,
+      "file": "referencias/spore_mecanicas.md",
+      "color": "2"
+    },
+    {
+      "id": "2000000000000008",
+      "type": "file",
+      "x": 1040,
+      "y": 430,
+      "width": 360,
+      "height": 180,
+      "file": "referencias/ancestors_mecanicas.md",
+      "color": "3"
+    },
+    {
+      "id": "2000000000000009",
+      "type": "file",
+      "x": 520,
+      "y": 550,
+      "width": 360,
+      "height": 180,
+      "file": "referencias/arte_estilo_borderlands.md",
+      "color": "1"
+    },
+    {
+      "id": "200000000000000a",
+      "type": "file",
+      "x": 520,
+      "y": 760,
+      "width": 360,
+      "height": 170,
+      "file": "referencias/arte_ideas/README.md",
+      "color": "1"
+    },
+    {
+      "id": "200000000000000f",
+      "type": "text",
+      "x": 520,
+      "y": 960,
+      "width": 360,
+      "height": 170,
+      "color": "1",
+      "text": "### Galerías Completas (30 imágenes)\n- [[era_celular_galeria]] (5)\n- [[criaturas_galeria]] (15)\n- [[entornos_galeria]] (5 — Nano Banana)\n- [[ui_paletas_galeria]] (5 — **Natural Taxonomy**)\n\nPaleta: `#E8D8B8` `#6B8E75` `#B85D38` `#2B1E16` `#4A707A` `#FFC837`"
+    },
+    {
+      "id": "200000000000000b",
+      "type": "text",
+      "x": 0,
+      "y": 940,
+      "width": 360,
+      "height": 150,
+      "color": "6",
+      "text": "### Skill Orquestadora\n**`sporelike-orchestrator`**\n\nDefine qué skills y tecnologías activar para cada tarea (Godot 4, Blender, Krita, Inkscape, UI, Físicas, Shaders, Obsidian y Git).\nRegla raíz: `AGENTS.md`"
+    },
+    {
+      "id": "200000000000000c",
+      "type": "text",
+      "x": 0,
+      "y": 1120,
+      "width": 360,
+      "height": 170,
+      "text": "### Godot 4 y Game Dev\n- `godot-gdscript`, `godot-nodes-scenes`, `godot-signals-groups`, `godot-resources`\n- `godot-2d-movement`, `godot-3d-essentials`, `godot-physics`, `physics-tuning`\n- `godot-shaders`, `shader-programming`, `godot-ui-control`, `game-ui-ux`\n- `godot-animation`, `godot-audio`, `game-feel`, `game-ai`, `camera-systems`, `save-systems`, `survival-crafting`, `procedural-gen`, `godot-gdscript-headless-testing`"
+    },
+    {
+      "id": "200000000000000d",
+      "type": "text",
+      "x": 0,
+      "y": 1320,
+      "width": 360,
+      "height": 150,
+      "text": "### Arte y Pipeline\n- **Blender:** `blender-core`, `blender-stylized-npr`, `blender-character-rigging`, `blender-game-optimization`, `blender-export-pipelines`, `godot-export`\n- **Krita:** `krita` (texturas con tinta y achurado)\n- **Inkscape:** `inkscape` (vectores SVG, iconos, células)"
+    }
+  ],
+  "edges": [
+    {
+      "id": "3000000000000001",
+      "fromNode": "2000000000000001",
+      "fromSide": "bottom",
+      "toNode": "2000000000000002",
+      "toSide": "top",
+      "label": "diseño base"
+    },
+    {
+      "id": "3000000000000002",
+      "fromNode": "2000000000000001",
+      "fromSide": "right",
+      "toNode": "2000000000000004",
+      "toSide": "left",
+      "label": "motor elegido"
+    },
+    {
+      "id": "3000000000000003",
+      "fromNode": "2000000000000004",
+      "fromSide": "bottom",
+      "toNode": "2000000000000005",
+      "toSide": "top",
+      "label": "guía técnica"
+    },
+    {
+      "id": "3000000000000004",
+      "fromNode": "2000000000000002",
+      "fromSide": "right",
+      "toNode": "2000000000000005",
+      "toSide": "left",
+      "label": "implementación"
+    },
+    {
+      "id": "3000000000000005",
+      "fromNode": "2000000000000002",
+      "fromSide": "right",
+      "toNode": "2000000000000009",
+      "toSide": "left",
+      "label": "estética"
+    },
+    {
+      "id": "3000000000000006",
+      "fromNode": "2000000000000009",
+      "fromSide": "bottom",
+      "toNode": "200000000000000a",
+      "toSide": "top",
+      "label": "referencias visuales"
+    },
+    {
+      "id": "300000000000000d",
+      "fromNode": "200000000000000a",
+      "fromSide": "bottom",
+      "toNode": "200000000000000f",
+      "toSide": "top",
+      "label": "30 imágenes"
+    },
+    {
+      "id": "3000000000000007",
+      "fromNode": "2000000000000006",
+      "fromSide": "bottom",
+      "toNode": "2000000000000007",
+      "toSide": "top"
+    },
+    {
+      "id": "3000000000000008",
+      "fromNode": "2000000000000007",
+      "fromSide": "bottom",
+      "toNode": "2000000000000008",
+      "toSide": "top",
+      "label": "fusión Era 3"
+    },
+    {
+      "id": "3000000000000009",
+      "fromNode": "2000000000000005",
+      "fromSide": "right",
+      "toNode": "2000000000000007",
+      "toSide": "left",
+      "label": "referencia"
+    },
+    {
+      "id": "300000000000000c",
+      "fromNode": "2000000000000003",
+      "fromSide": "bottom",
+      "toNode": "200000000000000e",
+      "toSide": "top",
+      "label": "flujo repo"
+    },
+    {
+      "id": "300000000000000a",
+      "fromNode": "200000000000000e",
+      "fromSide": "bottom",
+      "toNode": "200000000000000b",
+      "toSide": "top",
+      "label": "enrutamiento IA"
+    },
+    {
+      "id": "300000000000000b",
+      "fromNode": "200000000000000b",
+      "fromSide": "bottom",
+      "toNode": "200000000000000c",
+      "toSide": "top"
+    }
+  ]
+}

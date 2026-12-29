@@ -1,0 +1,32 @@
+# Godot 4
+.godot/
+*.translation
+.import/
+export_presets.cfg
+builds/
+exports/
+
+# Obsidian (estado efímero de ventanas y caché)
+docs/.obsidian/workspace.json
+docs/.obsidian/workspace-mobile.json
+docs/.obsidian/cache
+
+# Blender (respaldos automáticos)
+*.blend1
+*.blend2
+*.blend3
+
+# Krita / edición raster (temporales)
+*~
+*.kra~
+*.ora~
+
+# Sistema operativo
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Secretos y entorno local
+.env
+.env.*
+*.local
