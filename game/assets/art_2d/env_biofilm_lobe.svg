@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="192" viewBox="0 0 256 192">
+  <defs>
+    <radialGradient id="bio-fill" cx="42%" cy="38%" r="62%">
+      <stop offset="0%" style="stop-color:#98D8C8;stop-opacity:0.72"/>
+      <stop offset="55%" style="stop-color:#53999B;stop-opacity:0.62"/>
+      <stop offset="100%" style="stop-color:#2D5964;stop-opacity:0.60"/>
+    </radialGradient>
+  </defs>
+  <g id="biofilm-lobe">
+    <!-- Cilios periféricos entintados -->
+    <g style="fill:none;stroke:#2B1E16;stroke-width:3;stroke-linecap:round;stroke-opacity:0.62">
+      <path d="M 32 96 C 18 90, 12 82, 8 76"/>
+      <path d="M 44 64 C 32 54, 28 44, 24 34"/>
+      <path d="M 88 38 C 86 24, 92 14, 98 8"/>
+      <path d="M 142 36 C 148 22, 158 14, 166 10"/>
+      <path d="M 198 56 C 212 46, 222 40, 232 36"/>
+      <path d="M 224 102 C 238 100, 246 96, 250 90"/>
+      <path d="M 206 146 C 218 156, 226 164, 234 170"/>
+      <path d="M 122 162 C 122 174, 118 182, 112 186"/>
+      <path d="M 56 142 C 44 152, 36 160, 28 166"/>
+    </g>
+
+    <!-- Doble membrana gelatinosa -->
+    <path d="M 30 98 C 28 58, 72 30, 126 32 C 178 34, 226 60, 224 102 C 222 142, 178 166, 124 162 C 74 158, 32 136, 30 98 Z" style="fill:url(#bio-fill);stroke:#2B1E16;stroke-width:4"/>
+    <path d="M 42 98 C 40 66, 78 42, 126 44 C 170 46, 212 68, 210 100 C 208 132, 172 154, 124 150 C 80 146, 44 128, 42 98 Z" style="fill:none;stroke:#CFF7EB;stroke-width:2.6;stroke-opacity:0.6"/>
+
+    <!-- Núcleo grande con cromatina -->
+    <ellipse cx="106" cy="94" rx="34" ry="24" transform="rotate(-14 106 94)" style="fill:#6E6EA8;fill-opacity:0.55;stroke:#2B1E16;stroke-width:2.8"/>
+    <path d="M 88 92 C 94 84, 102 102, 110 88 C 116 80, 122 98, 126 92" style="fill:none;stroke:#2B1E16;stroke-width:2.6;stroke-linecap:round;stroke-opacity:0.65"/>
+
+    <!-- Mitocondrias con zig-zag interno -->
+    <g transform="translate(172 82) rotate(22)">
+      <ellipse cx="0" cy="0" rx="22" ry="11" style="fill:#E6A96E;fill-opacity:0.75;stroke:#2B1E16;stroke-width:2.4"/>
+      <path d="M -14 0 L -9 -5 L -4 5 L 2 -5 L 8 5 L 14 -1" style="fill:none;stroke:#2B1E16;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:0.75"/>
+    </g>
+    <g transform="translate(148 128) rotate(-18)">
+      <ellipse cx="0" cy="0" rx="18" ry="9" style="fill:#E6A96E;fill-opacity:0.72;stroke:#2B1E16;stroke-width:2.2"/>
+      <path d="M -11 0 L -7 -4 L -2 4 L 3 -4 L 8 4 L 11 0" style="fill:none;stroke:#2B1E16;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:0.72"/>
+    </g>
+
+    <!-- Vacuolas translúcidas con brillo especular -->
+    <circle cx="72" cy="120" r="12" style="fill:#B7DF86;fill-opacity:0.55;stroke:#2B1E16;stroke-width:2.1"/>
+    <circle cx="68" cy="116" r="3" style="fill:#FFFFFF;fill-opacity:0.75"/>
+    <circle cx="152" cy="60" r="8" style="fill:#E8D8B8;fill-opacity:0.65;stroke:#2B1E16;stroke-width:1.8"/>
+    <circle cx="88" cy="62" r="6" style="fill:#94FCEB;fill-opacity:0.68;stroke:#2B1E16;stroke-width:1.6"/>
+  </g>
+</svg>

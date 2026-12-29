@@ -167,7 +167,7 @@ func evaluate_food_yield(food_tier: int, base_bio: float, base_dna: int) -> Dict
 			"too_small": false,
 			"too_large": false,
 			"is_micro": true,
-			"dna": maxi(1, int(roundf(float(base_dna) * 0.35))),
+			"dna": int(floor(float(base_dna) * 0.35)),
 			"biomass": base_bio * 0.25,
 		}
 	if delta == 0:

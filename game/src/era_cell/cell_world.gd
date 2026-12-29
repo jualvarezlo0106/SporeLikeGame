@@ -185,12 +185,13 @@ func _sync_backdrop_and_biome(force: bool) -> void:
 	if mat != null:
 		mat.set_shader_parameter("deep_color", palette["deep"])
 		mat.set_shader_parameter("mid_color", palette["mid"])
+		mat.set_shader_parameter("nebula_color", palette["nebula"])
 		mat.set_shader_parameter("caustic_color", palette["caustic"])
 		mat.set_shader_parameter("camera_world_pos", cam_pos)
 		mat.set_shader_parameter("camera_zoom", cam_zoom)
 		mat.set_shader_parameter("viewport_size", vp_size)
 
-	soup_bg.update_view(cam_pos, cam_zoom, vp_size, GameState.scale_tier)
+	soup_bg.update_view(cam_pos, cam_zoom, vp_size, GameState.scale_tier, palette["accent"] as Color, palette["nebula"] as Color)
 
 	var biome_id: int = int(palette["biome"])
 	if force or biome_id != _current_biome:
@@ -207,7 +208,7 @@ func _refresh_stratum_population() -> void:
 	var p_tier: int = GameState.scale_tier
 	var relevant_food: int = 0
 	var relevant_ai: int = 0
-	var view_range: float = 1350.0 * maxf(1.0, GameState.get_scale_for_tier(p_tier) * 0.72)
+	var view_range: float = 1800.0 * maxf(1.0, GameState.get_scale_for_tier(p_tier) * 0.72)
 
 	for child: Node in food_container.get_children():
 		if child is FoodChunk:
@@ -222,24 +223,25 @@ func _refresh_stratum_population() -> void:
 				relevant_ai += 1
 
 	var center: Vector2i = get_chunk_coord_for_pos(player.global_position)
-	if relevant_food < 16:
+	if relevant_food < 5:
 		var ang: float = randf() * TAU
-		var dist: float = randf_range(340.0, view_range * 0.85)
+		var dist: float = randf_range(420.0, view_range * 0.85)
 		var pos: Vector2 = player.global_position + Vector2.from_angle(ang) * dist
 		var biome: int = int(world_gen.get_biome_at(pos))
-		var is_meat: bool = randf() < (0.55 if biome == MicrobialWorldGen.BiomeType.THERMAL_VENTS else 0.30)
-		var bonus_mult: float = 1.35 if biome == MicrobialWorldGen.BiomeType.BIOLUM_ABYSS else (1.2 if biome == MicrobialWorldGen.BiomeType.THERMAL_VENTS else 1.0)
-		var dna: int = int(roundf(float((7 if is_meat else 5) + (p_tier - 1) * 3) * bonus_mult))
-		var bio: float = (11.0 if is_meat else 8.0) + float(p_tier - 1) * 3.0
+		var is_meat: bool = randf() < (0.56 if biome == MicrobialWorldGen.BiomeType.THERMAL_VENTS else 0.28)
+		var dna: int = (2 if is_meat else 1) + int((p_tier - 1) / 2.0)
+		if biome == MicrobialWorldGen.BiomeType.BIOLUM_ABYSS and randf() < 0.25:
+			dna += 1
+		var bio: float = (6.5 + float(p_tier - 1) * 1.3) if is_meat else (4.5 + float(p_tier - 1) * 1.0)
 		var fc: FoodChunk = _spawn_food(is_meat, pos, p_tier, bio, dna, center)
 		if _loaded_chunks.has(center):
 			(_loaded_chunks[center]["foods"] as Array).append(fc)
 
-	if relevant_ai < 7:
+	if relevant_ai < 3:
 		var ang: float = randf() * TAU
-		var dist: float = randf_range(440.0, view_range * 0.9)
+		var dist: float = randf_range(520.0, view_range * 0.9)
 		var pos: Vector2 = player.global_position + Vector2.from_angle(ang) * dist
-		var is_pred: bool = randf() < 0.38
+		var is_pred: bool = randf() < 0.36
 		var ai: AICell = _spawn_ai_cell(is_pred, pos, p_tier, center)
 		if _loaded_chunks.has(center):
 			(_loaded_chunks[center]["cells"] as Array).append(ai)
@@ -296,20 +298,22 @@ func _spawn_ai_cell(predator: bool, pos: Vector2, tier: int, coord: Vector2i) ->
 
 func _on_ai_defeated(world_pos: Vector2, was_predator: bool, tier: int) -> void:
 	var tier_delta: int = tier - GameState.scale_tier
-	var reward_mult: float = 0.35 if tier_delta == -1 else (1.5 if tier_delta == 1 else 1.0)
-	var base_dna: int = (16 if was_predator else 10) + (tier - 1) * 4
-	var dna_reward: int = maxi(2, int(roundf(float(base_dna) * reward_mult)))
-	var bio_reward: float = ((16.0 if was_predator else 10.0) + float(tier - 1) * 3.0) * reward_mult
+	var reward_mult: float = 0.35 if tier_delta == -1 else (1.4 if tier_delta == 1 else 1.0)
+	var base_dna: int = (3 if was_predator else 2) + int((tier - 1) / 2.0)
+	var dna_reward: int = maxi(1, int(roundf(float(base_dna) * reward_mult)))
+	var bio_reward: float = ((11.0 if was_predator else 7.5) + float(tier - 1) * 2.0) * reward_mult
 
 	GameState.register_cell_defeated(dna_reward, bio_reward)
 	AudioManager.play_sfx(&"kill")
 	_spawn_floating_text("+%d ADN (Caza)" % dna_reward, world_pos, Color(1.0, 0.784, 0.216, 1.0))
 
-	var drops: int = 3 if was_predator else 2
+	var drops: int = 2 if was_predator else 1
+	var drop_dna: int = 2 + int((tier - 1) / 2.0)
+	var drop_bio: float = 6.5 + float(tier - 1) * 1.3
 	var coord: Vector2i = get_chunk_coord_for_pos(world_pos)
 	for _i: int in drops:
 		var offset: Vector2 = Vector2(randf_range(-28.0, 28.0), randf_range(-28.0, 28.0)) * GameState.get_scale_for_tier(tier)
-		var drop: FoodChunk = _spawn_food(true, world_pos + offset, tier, 11.0 + float(tier - 1) * 2.5, 7 + (tier - 1) * 3, coord)
+		var drop: FoodChunk = _spawn_food(true, world_pos + offset, tier, drop_bio, drop_dna, coord)
 		if _loaded_chunks.has(coord):
 			(_loaded_chunks[coord]["foods"] as Array).append(drop)
 

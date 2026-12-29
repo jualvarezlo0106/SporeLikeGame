@@ -10,31 +10,35 @@ enum BiomeType {
 
 const BIOME_PALETTES: Dictionary = {
 	BiomeType.ALGAL_SHALLOWS: {
-		"name": "Arrecife de Algas Luminosas",
-		"deep": Color(0.08, 0.24, 0.27, 1.0),
-		"mid": Color(0.14, 0.36, 0.37, 1.0),
-		"caustic": Color(0.42, 0.65, 0.52, 1.0),
-		"accent": Color(0.71, 0.87, 0.49, 1.0),
+		"name": "Arrecife Turquesa Luminoso",
+		"deep": Color(0.06, 0.25, 0.30, 1.0),
+		"mid": Color(0.11, 0.42, 0.45, 1.0),
+		"nebula": Color(0.16, 0.54, 0.48, 1.0),
+		"caustic": Color(0.48, 0.86, 0.68, 1.0),
+		"accent": Color(0.56, 0.94, 0.60, 1.0),
 	},
 	BiomeType.THERMAL_VENTS: {
 		"name": "Fumarolas Minerales",
-		"deep": Color(0.16, 0.11, 0.09, 1.0),
-		"mid": Color(0.28, 0.17, 0.13, 1.0),
-		"caustic": Color(0.722, 0.365, 0.22, 1.0),
+		"deep": Color(0.15, 0.11, 0.10, 1.0),
+		"mid": Color(0.28, 0.17, 0.14, 1.0),
+		"nebula": Color(0.56, 0.28, 0.18, 1.0),
+		"caustic": Color(0.86, 0.50, 0.28, 1.0),
 		"accent": Color(1.0, 0.784, 0.216, 1.0),
 	},
 	BiomeType.BIOLUM_ABYSS: {
 		"name": "Abismo Bioluminiscente",
-		"deep": Color(0.07, 0.09, 0.18, 1.0),
-		"mid": Color(0.13, 0.14, 0.28, 1.0),
-		"caustic": Color(0.43, 0.30, 0.62, 1.0),
-		"accent": Color(0.30, 0.88, 0.82, 1.0),
+		"deep": Color(0.09, 0.08, 0.22, 1.0),
+		"mid": Color(0.18, 0.13, 0.36, 1.0),
+		"nebula": Color(0.40, 0.20, 0.52, 1.0),
+		"caustic": Color(0.28, 0.74, 0.78, 1.0),
+		"accent": Color(0.42, 0.96, 0.88, 1.0),
 	},
 	BiomeType.SILT_CURRENTS: {
-		"name": "Corrientes de Detritos",
-		"deep": Color(0.10, 0.20, 0.23, 1.0),
-		"mid": Color(0.19, 0.32, 0.36, 1.0),
-		"caustic": Color(0.55, 0.63, 0.60, 1.0),
+		"name": "Corrientes de Biofilm",
+		"deep": Color(0.09, 0.21, 0.25, 1.0),
+		"mid": Color(0.17, 0.36, 0.39, 1.0),
+		"nebula": Color(0.32, 0.48, 0.46, 1.0),
+		"caustic": Color(0.62, 0.74, 0.66, 1.0),
 		"accent": Color(0.91, 0.847, 0.722, 1.0),
 	},
 }
@@ -65,7 +69,6 @@ func setup(seed_value: int) -> void:
 
 
 func compute_chunk_seed(cx: int, cy: int, salt: int = 0) -> int:
-	# Mezcla entera determinista segura dentro de int64 con signo
 	var h: int = world_seed
 	h = (h * 6364136223846793005 + 1442695040888963407) ^ (cx * 73856093)
 	h = (h * 6364136223846793005 + 1442695040888963407) ^ (cy * 19349663)
@@ -97,8 +100,8 @@ static func get_biome_palette(biome: BiomeType) -> Dictionary:
 
 func get_blended_palette(world_pos: Vector2) -> Dictionary:
 	var c: Vector2 = sample_climate(world_pos)
-	var tx: float = smoothstep(-0.24, 0.24, c.x) # 0 = frío, 1 = cálido
-	var ty: float = smoothstep(-0.24, 0.24, c.y) # 0 = profundo/mineral, 1 = rico/superficial
+	var tx: float = smoothstep(-0.24, 0.24, c.x)
+	var ty: float = smoothstep(-0.24, 0.24, c.y)
 
 	var p_cold_low: Dictionary = BIOME_PALETTES[BiomeType.BIOLUM_ABYSS]
 	var p_cold_high: Dictionary = BIOME_PALETTES[BiomeType.SILT_CURRENTS]
@@ -111,6 +114,9 @@ func get_blended_palette(world_pos: Vector2) -> Dictionary:
 	var mid_c: Color = (p_cold_low["mid"] as Color).lerp(p_cold_high["mid"] as Color, ty).lerp(
 		(p_warm_low["mid"] as Color).lerp(p_warm_high["mid"] as Color, ty), tx
 	)
+	var nebula_c: Color = (p_cold_low["nebula"] as Color).lerp(p_cold_high["nebula"] as Color, ty).lerp(
+		(p_warm_low["nebula"] as Color).lerp(p_warm_high["nebula"] as Color, ty), tx
+	)
 	var caustic_c: Color = (p_cold_low["caustic"] as Color).lerp(p_cold_high["caustic"] as Color, ty).lerp(
 		(p_warm_low["caustic"] as Color).lerp(p_warm_high["caustic"] as Color, ty), tx
 	)
@@ -120,6 +126,7 @@ func get_blended_palette(world_pos: Vector2) -> Dictionary:
 	return {
 		"deep": deep_c,
 		"mid": mid_c,
+		"nebula": nebula_c,
 		"caustic": caustic_c,
 		"accent": accent_c,
 		"biome": get_biome_at(world_pos),
@@ -136,65 +143,51 @@ func generate_chunk_data(cx: int, cy: int, chunk_size: float, player_tier: int) 
 	var eco_rng: RandomNumberGenerator = RandomNumberGenerator.new()
 	eco_rng.seed = compute_chunk_seed(cx, cy, 37 + player_tier * 17)
 
-	# 1. Props artísticos del fondo (definidos por bioma)
-	var props: Array[Dictionary] = []
-	var prop_count: int = props_rng.randi_range(6, 10)
-	for _i: int in prop_count:
-		var pos: Vector2 = origin + Vector2(
-			props_rng.randf_range(60.0, chunk_size - 60.0),
-			props_rng.randf_range(60.0, chunk_size - 60.0)
-		)
-		var prop_data: Dictionary = {
-			"pos": pos,
-			"biome": int(biome),
-			"radius": props_rng.randf_range(34.0, 96.0),
-			"angle": props_rng.randf_range(0.0, TAU),
-			"phase": props_rng.randf_range(0.0, TAU),
-			"variant": props_rng.randi_range(0, 2),
-		}
-		props.append(prop_data)
+	# 1. Formaciones orgánicas agrupadas en 2–4 islas (dejando ~75% agua abierta)
+	var props: Array[Dictionary] = _generate_biome_clusters(props_rng, origin, chunk_size, biome)
 
-	# 2. Comida por bioma y estratos relativos al jugador
+	# 2. Densidad reducida de comida y fauna + economía pausada de ADN
 	var meat_chance: float = 0.28
-	var food_count: int = 8
+	var food_count: int = 2
 	var pred_chance: float = 0.30
-	var cell_count: int = 3
-	var bonus_dna_mult: float = 1.0
+	var cell_count: int = 1
+	var abyss_bonus_dna: bool = false
 
 	match biome:
 		BiomeType.ALGAL_SHALLOWS:
-			meat_chance = 0.22
-			food_count = 10
-			pred_chance = 0.22
-			cell_count = 3
+			meat_chance = 0.20
+			food_count = eco_rng.randi_range(2, 3)
+			pred_chance = 0.24
+			cell_count = 1 if eco_rng.randf() < 0.78 else 0
 		BiomeType.THERMAL_VENTS:
-			meat_chance = 0.56
-			food_count = 8
-			pred_chance = 0.52
-			cell_count = 4
-			bonus_dna_mult = 1.2
+			meat_chance = 0.58
+			food_count = eco_rng.randi_range(1, 3)
+			pred_chance = 0.54
+			cell_count = eco_rng.randi_range(1, 2)
 		BiomeType.BIOLUM_ABYSS:
-			meat_chance = 0.38
-			food_count = 9
+			meat_chance = 0.36
+			food_count = eco_rng.randi_range(1, 3)
 			pred_chance = 0.36
-			cell_count = 3
-			bonus_dna_mult = 1.35
+			cell_count = 1 if eco_rng.randf() < 0.72 else 0
+			abyss_bonus_dna = true
 		BiomeType.SILT_CURRENTS:
-			meat_chance = 0.35
-			food_count = 9
-			pred_chance = 0.32
-			cell_count = 3
+			meat_chance = 0.34
+			food_count = eco_rng.randi_range(1, 2)
+			pred_chance = 0.30
+			cell_count = 1 if eco_rng.randf() < 0.70 else 0
 
 	var foods: Array[Dictionary] = []
 	for _i: int in food_count:
 		var pos: Vector2 = origin + Vector2(
-			eco_rng.randf_range(40.0, chunk_size - 40.0),
-			eco_rng.randf_range(40.0, chunk_size - 40.0)
+			eco_rng.randf_range(70.0, chunk_size - 70.0),
+			eco_rng.randf_range(70.0, chunk_size - 70.0)
 		)
 		var tier: int = _pick_relative_tier(eco_rng, player_tier, true)
 		var is_meat: bool = eco_rng.randf() < meat_chance
-		var base_dna: int = int(roundf(float((7 if is_meat else 5) + (tier - 1) * 3) * bonus_dna_mult))
-		var base_bio: float = (11.0 if is_meat else 8.0) + float(tier - 1) * 3.0
+		var base_dna: int = (2 if is_meat else 1) + int((tier - 1) / 2.0)
+		if abyss_bonus_dna and eco_rng.randf() < 0.25:
+			base_dna += 1
+		var base_bio: float = (6.5 + float(tier - 1) * 1.3) if is_meat else (4.5 + float(tier - 1) * 1.0)
 		foods.append({
 			"pos": pos,
 			"is_meat": is_meat,
@@ -203,12 +196,11 @@ func generate_chunk_data(cx: int, cy: int, chunk_size: float, player_tier: int) 
 			"biomass": base_bio,
 		})
 
-	# 3. Organismos IA por bioma y estratos
 	var cells: Array[Dictionary] = []
 	for _i: int in cell_count:
 		var pos: Vector2 = origin + Vector2(
-			eco_rng.randf_range(80.0, chunk_size - 80.0),
-			eco_rng.randf_range(80.0, chunk_size - 80.0)
+			eco_rng.randf_range(100.0, chunk_size - 100.0),
+			eco_rng.randf_range(100.0, chunk_size - 100.0)
 		)
 		var tier: int = _pick_relative_tier(eco_rng, player_tier, false)
 		var is_pred: bool = eco_rng.randf() < pred_chance
@@ -227,11 +219,98 @@ func generate_chunk_data(cx: int, cy: int, chunk_size: float, player_tier: int) 
 	}
 
 
+func _generate_biome_clusters(rng: RandomNumberGenerator, origin: Vector2, chunk_size: float, biome: BiomeType) -> Array[Dictionary]:
+	var props: Array[Dictionary] = []
+	var cluster_count: int = rng.randi_range(2, 4)
+
+	for _c: int in cluster_count:
+		var cluster_pos: Vector2 = origin + Vector2(
+			rng.randf_range(110.0, chunk_size - 110.0),
+			rng.randf_range(110.0, chunk_size - 110.0)
+		)
+		var base_angle: float = rng.randf_range(0.0, TAU)
+		var phase: float = rng.randf_range(0.0, TAU)
+
+		match biome:
+			BiomeType.ALGAL_SHALLOWS:
+				# Banco arrecifal poroso + ramificaciones de coral bioluminiscente
+				props.append({
+					"pos": cluster_pos,
+					"kind": "reef_mound",
+					"radius": rng.randf_range(58.0, 92.0),
+					"angle": rng.randf_range(-0.35, 0.35),
+					"phase": phase,
+					"tint": Color(0.95, 1.0, 0.96, 0.68),
+				})
+				props.append({
+					"pos": cluster_pos + Vector2(rng.randf_range(-65.0, 65.0), rng.randf_range(-55.0, -25.0)),
+					"kind": "glow_coral" if rng.randf() > 0.35 else "algal_fronds",
+					"radius": rng.randf_range(44.0, 68.0),
+					"angle": rng.randf_range(-0.4, 0.4),
+					"phase": phase + 1.1,
+					"tint": Color(0.92, 1.0, 0.98, 0.72),
+				})
+			BiomeType.THERMAL_VENTS:
+				props.append({
+					"pos": cluster_pos,
+					"kind": "vent_chimney",
+					"radius": rng.randf_range(54.0, 88.0),
+					"angle": base_angle,
+					"phase": phase,
+					"tint": Color.WHITE,
+				})
+				if rng.randf() > 0.3:
+					props.append({
+						"pos": cluster_pos + Vector2.from_angle(base_angle) * rng.randf_range(65.0, 95.0),
+						"kind": "reef_mound",
+						"radius": rng.randf_range(44.0, 66.0),
+						"angle": rng.randf_range(-0.4, 0.4),
+						"phase": phase + 0.8,
+						"tint": Color(1.0, 0.72, 0.56, 0.62),
+					})
+			BiomeType.BIOLUM_ABYSS:
+				props.append({
+					"pos": cluster_pos,
+					"kind": "protoplasm_web",
+					"radius": rng.randf_range(62.0, 98.0),
+					"angle": base_angle,
+					"phase": phase,
+					"tint": Color(0.96, 0.90, 1.0, 0.74),
+				})
+				props.append({
+					"pos": cluster_pos + Vector2.from_angle(base_angle + 1.6) * rng.randf_range(55.0, 85.0),
+					"kind": "glow_coral",
+					"radius": rng.randf_range(42.0, 64.0),
+					"angle": rng.randf_range(-0.5, 0.5),
+					"phase": phase + 1.5,
+					"tint": Color(0.82, 0.96, 1.0, 0.76),
+				})
+			BiomeType.SILT_CURRENTS:
+				props.append({
+					"pos": cluster_pos,
+					"kind": "biofilm_lobe",
+					"radius": rng.randf_range(58.0, 96.0),
+					"angle": base_angle,
+					"phase": phase,
+					"tint": Color(0.94, 0.96, 0.90, 0.62),
+				})
+				if rng.randf() > 0.35:
+					props.append({
+						"pos": cluster_pos + Vector2.from_angle(base_angle - 1.2) * rng.randf_range(58.0, 88.0),
+						"kind": "algal_fronds",
+						"radius": rng.randf_range(42.0, 62.0),
+						"angle": base_angle,
+						"phase": phase + 0.7,
+						"tint": Color(0.92, 0.94, 0.86, 0.56),
+					})
+
+	return props
+
+
 func _pick_relative_tier(rng: RandomNumberGenerator, player_tier: int, is_food: bool) -> int:
 	var roll: float = rng.randf()
 	var delta: int = 0
 	if is_food:
-		# 18% micro (-1), 54% par (0), 16% grande (+1), 12% irrelevante (-2) si tier >= 3 o silueta (+2)
 		if roll < 0.12:
 			delta = -2 if player_tier >= 3 else 2
 		elif roll < 0.30:
@@ -241,7 +320,6 @@ func _pick_relative_tier(rng: RandomNumberGenerator, player_tier: int, is_food: 
 		else:
 			delta = 1
 	else:
-		# Para células IA: muestra el salto de ecosistema con microfauna y gigantes bloqueados
 		if roll < 0.14:
 			delta = -2 if player_tier >= 3 else 2
 		elif roll < 0.34:

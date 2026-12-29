@@ -227,7 +227,9 @@ func _on_eat_area_entered(area: Area2D) -> void:
 	AudioManager.play_sfx(&"eat")
 	if camera != null:
 		camera.add_trauma(0.08)
-	var label_txt: String = "+%d ADN (Micro)" % dna_val if bool(eval.get("is_micro", false)) else "+%d ADN" % dna_val
+	var label_txt: String = "+%d ADN" % dna_val
+	if bool(eval.get("is_micro", false)):
+		label_txt = "+%d ADN (Micro)" % dna_val if dna_val > 0 else "+Biomasa (Micro)"
 	feedback_text.emit(label_txt, global_position, Color(1.0, 0.784, 0.216, 1.0))
 
 

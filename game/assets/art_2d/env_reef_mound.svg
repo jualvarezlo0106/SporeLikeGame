@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="192" viewBox="0 0 256 192">
+  <defs>
+    <radialGradient id="reef-body" cx="45%" cy="35%" r="65%">
+      <stop offset="0%" style="stop-color:#88B59D"/>
+      <stop offset="55%" style="stop-color:#5E877E"/>
+      <stop offset="100%" style="stop-color:#34565B"/>
+    </radialGradient>
+    <radialGradient id="blister-glow" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" style="stop-color:#D8FFE8;stop-opacity:0.95"/>
+      <stop offset="60%" style="stop-color:#5CCFB6;stop-opacity:0.75"/>
+      <stop offset="100%" style="stop-color:#2D737C;stop-opacity:0.65"/>
+    </radialGradient>
+  </defs>
+  <g id="reef-mound">
+    <!-- Pólipos / pequeños hongos microbianos saliendo de la cresta -->
+    <path d="M 78 68 C 72 52, 64 42, 58 34" style="fill:none;stroke:#2B1E16;stroke-width:8;stroke-linecap:round"/>
+    <path d="M 78 68 C 72 52, 64 42, 58 34" style="fill:none;stroke:#78B392;stroke-width:4;stroke-linecap:round"/>
+    <ellipse cx="55" cy="30" rx="13" ry="8" transform="rotate(-22 55 30)" style="fill:#9FD69B;stroke:#2B1E16;stroke-width:2.8"/>
+    <circle cx="51" cy="28" r="2.2" style="fill:#E8D8B8"/>
+    <circle cx="59" cy="31" r="1.8" style="fill:#E8D8B8"/>
+
+    <path d="M 184 82 C 194 64, 206 54, 214 48" style="fill:none;stroke:#2B1E16;stroke-width:7;stroke-linecap:round"/>
+    <path d="M 184 82 C 194 64, 206 54, 214 48" style="fill:none;stroke:#68B3A8;stroke-width:3.6;stroke-linecap:round"/>
+    <circle cx="215" cy="46" r="7" style="fill:#7CEAD6;stroke:#2B1E16;stroke-width:2.4"/>
+    <circle cx="213" cy="44" r="2.2" style="fill:#FFFFFF;fill-opacity:0.85"/>
+
+    <path d="M 122 58 C 122 40, 128 30, 134 22" style="fill:none;stroke:#2B1E16;stroke-width:7;stroke-linecap:round"/>
+    <path d="M 122 58 C 122 40, 128 30, 134 22" style="fill:none;stroke:#B88764;stroke-width:3.4;stroke-linecap:round"/>
+    <ellipse cx="136" cy="20" rx="10" ry="6" transform="rotate(14 136 20)" style="fill:#D19E72;stroke:#2B1E16;stroke-width:2.4"/>
+
+    <!-- Masa principal del banco orgánico -->
+    <path d="M 22 138 C 16 106, 40 72, 76 62 C 102 54, 122 46, 154 58 C 186 70, 224 88, 234 122 C 242 150, 216 176, 172 178 C 130 180, 68 182, 38 164 C 28 158, 24 148, 22 138 Z" style="fill:url(#reef-body);stroke:#2B1E16;stroke-width:4;stroke-linejoin:round"/>
+    <path d="M 38 134 C 36 108, 56 80, 86 72 C 110 66, 130 60, 156 70" style="fill:none;stroke:#C2E0C4;stroke-width:2.6;stroke-opacity:0.42;stroke-linecap:round"/>
+
+    <!-- Ampollas gelatinosas translúcidas incrustadas -->
+    <ellipse cx="86" cy="108" rx="22" ry="16" transform="rotate(-12 86 108)" style="fill:url(#blister-glow);stroke:#2B1E16;stroke-width:2.6"/>
+    <path d="M 74 102 C 78 96, 86 95, 92 97" style="fill:none;stroke:#FFFFFF;stroke-width:2.2;stroke-linecap:round;stroke-opacity:0.75"/>
+    <circle cx="88" cy="112" r="5" style="fill:#368B82;fill-opacity:0.45"/>
+
+    <ellipse cx="158" cy="106" rx="18" ry="13" transform="rotate(10 158 106)" style="fill:url(#blister-glow);stroke:#2B1E16;stroke-width:2.4"/>
+    <path d="M 148 101 C 152 97, 158 96, 163 98" style="fill:none;stroke:#FFFFFF;stroke-width:2;stroke-linecap:round;stroke-opacity:0.7"/>
+
+    <circle cx="198" cy="134" r="11" style="fill:#84DEC6;fill-opacity:0.65;stroke:#2B1E16;stroke-width:2.2"/>
+    <circle cx="195" cy="130" r="3" style="fill:#FFFFFF;fill-opacity:0.7"/>
+
+    <!-- Poros de esponja -->
+    <ellipse cx="58" cy="138" rx="8" ry="5" style="fill:#1D383D;stroke:#2B1E16;stroke-width:2"/>
+    <ellipse cx="122" cy="132" rx="10" ry="6.5" transform="rotate(-8 122 132)" style="fill:#1D383D;stroke:#2B1E16;stroke-width:2.2"/>
+    <ellipse cx="152" cy="148" rx="7" ry="4.5" style="fill:#1D383D;stroke:#2B1E16;stroke-width:1.8"/>
+    <circle cx="106" cy="154" r="4" style="fill:#1D383D;stroke:#2B1E16;stroke-width:1.6"/>
+
+    <!-- Achurado fino estilo cómic -->
+    <g style="stroke:#2B1E16;stroke-width:1.8;stroke-opacity:0.55;stroke-linecap:round">
+      <line x1="42" y1="154" x2="52" y2="164"/>
+      <line x1="50" y1="156" x2="60" y2="167"/>
+      <line x1="60" y1="158" x2="68" y2="168"/>
+      <line x1="176" y1="158" x2="188" y2="166"/>
+      <line x1="186" y1="154" x2="198" y2="162"/>
+      <line x1="198" y1="150" x2="208" y2="156"/>
+      <line x1="112" y1="78" x2="120" y2="88"/>
+      <line x1="120" y1="76" x2="128" y2="86"/>
+      <line x1="128" y1="76" x2="136" y2="85"/>
+    </g>
+  </g>
+</svg>

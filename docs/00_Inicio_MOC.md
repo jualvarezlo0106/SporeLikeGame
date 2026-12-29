@@ -13,7 +13,7 @@ aliases:
 # 🧬 SporeLikeGame — Mapa de Contenido (MOC)
 
 > [!success] Estado del Proyecto
-> - **Fase:** `Fase 1 Completada (v1.3) — Era Celular 2D infinita y escalable (lista para Fase 2 3D)`
+> - **Fase:** `Fase 1 Completada (v1.4 — Sopa Primordial fiel a referencias) — lista para Fase 2 3D`
 > - **Motor gráfico decidido:** **Godot 4.8-stable** (2D nativo + 3D Forward+/Vulkan)
 > - **Stack creativo:** **Blender** · **Krita** · **Inkscape** · **Obsidian**
 > - **Estilo visual:** *Cartoon* / novela gráfica con líneas marcadas y colores vívidos (inspirado en *Borderlands*)
@@ -26,7 +26,7 @@ aliases:
 
 ## 🛠️ Desarrollo / Devlog
 
-- [[Fase1_Era_Celular_2D|Fase 1 — Era Celular 2D Completada (v1.3)]] — Mundo infinito procedural por chunks con 4 biomas, 5 estratos de escala, transición de desaparición/reaparición al mutar, 9 partes `.tres`, SVGs, audio procedural, shaders 2D y suite completa (`77 passed, 0 failed`).
+- [[Fase1_Era_Celular_2D|Fase 1 — Era Celular 2D Completada (v1.4)]] — Sopa primordial multicapa fiel a referencias (SVGs de arrecifes/corales/redes/biofilm, shader FBM nebuloso, células con mitocondrias y cilios), baja densidad de comida/fauna, economía pausada de ADN y suite completa (`82 passed, 0 failed`).
 
 ## 📋 Documentación Principal
 
@@ -70,4 +70,5 @@ Las skills ejecutables y guías de los agentes viven en la raíz del repositorio
 - [x] Inicializar `game/` con **Godot 4.8-stable** y completar el *Vertical Slice* jugable de la **Era Celular 2D** (ver [[Fase1_Era_Celular_2D]]).
 - [x] Fase 1.2: arte SVG (`game/assets/art_2d/`), audio SFX + ambiente con buses (`AudioManager`), shaders 2D, partículas de impulso y 3 nuevas partes celulares (ver [[Fase1_Era_Celular_2D]]).
 - [x] Fase 1.3: mundo infinito procedural por chunks, 4 ambientes microbianos con transición cromática, crecimiento continuo con ceremonia de mutación (desaparecer → emerger más grande) y ecología por 5 estratos de escala (ver [[Fase1_Era_Celular_2D]]).
+- [x] Fase 1.4: estética fiel de sopa primordial (SVGs orgánicos multicapa, shader FBM nebuloso, células con orgánulos) y balance de densidad reducida + ADN pausado (ver [[Fase1_Era_Celular_2D]]).
 - [ ] Fase 2: prototipar escena 3D de Criatura con shader estilo *Borderlands* y modelos de **Blender**.

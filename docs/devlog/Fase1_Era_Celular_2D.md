@@ -13,9 +13,9 @@ aliases:
 
 # Devlog — Fase 1: *Vertical Slice* de la Era Celular 2D
 
-> [!success] Estado: Fase 1 Completada (v1.3) y verificada en **Godot 4.8-stable**
+> [!success] Estado: Fase 1 Completada (v1.4 — Sopa Primordial) y verificada en **Godot 4.8-stable**
 > - **Proyecto Godot:** `game/project.godot`
-> - **Pruebas headless:** `77 passed, 0 failed` (`res://tests/test_era1_core.gd`)
+> - **Pruebas headless:** `82 passed, 0 failed` (`res://tests/test_era1_core.gd`)
 > - **Compilación de scripts:** `18 scripts checked, 0 broken`
 > - **Buses de audio:** `Master, SFX, Ambient` (`unknown bus references: 0`)
 > - **Shaders:** `Compiled 2 shaders` (0 `SHADER ERROR`)
@@ -148,7 +148,22 @@ flowchart TD
 | `+1` | Gigante recién desbloqueado: comida rechazada con rebote (`¡Muy grande!`), depredadores muy peligrosos. |
 | `>= +2` | Silueta abisal profunda aún no interactuable. |
 
-## 7. Siguiente Hito — Fase 2 (Era Criatura 3D)
+## 7. Iteración 1.4 Completada — Sopa Primordial Fiel a Referencias y Economía Pausada
+
+- [x] **SVGs orgánicos y comida vesicular (`game/assets/art_2d/`)** basados en [[era_celular_galeria]]:
+  - Comida actualizada: `food_plant.svg` (vesícula verde-esmeralda translúcida con halo y cloroplastos) y `food_meat.svg` (glóbulo protoplásmico coral-terracota con núcleo y brillo húmedo).
+  - Nuevas formaciones de entorno: `env_reef_mound.svg` (arrecife poroso entintado con ampollas y pólipos), `env_glow_coral.svg` (ramificaciones en «Y» bioluminiscentes), `env_protoplasm_web.svg` (puentes de membrana conectando colonias) y `env_biofilm_lobe.svg` (lóbulo gelatinoso con mitocondrias y cilios).
+- [x] **Shader FBM tipo acuarela/nebulosa (`primordial_soup.gdshader`) + fondo multicapa (`soup_background.gd`)**:
+  - 3 planos de profundidad: *bokeh* y siluetas de colonias lejanas (`0.38x`), islas agrupadas de formaciones orgánicas (~75% agua abierta) y suspensión ambiental decorativa (burbujas con brillo, esporas pulsantes y bacilos pasivos no interactuables).
+  - Uniform `nebula_color` interpolado continuamente entre los 4 biomas (`Arrecife Turquesa Luminoso`, `Fumarolas Minerales`, `Abismo Bioluminiscente` y `Corrientes de Biofilm`).
+- [x] **Células detalladas (`cell_visual.gd`)**: doble membrana translúcida, cilios periféricos ondulantes, núcleo con cromatina, mitocondrias ovaladas con cresta en zig-zag y vacuolas con brillo especular.
+- [x] **Reducción de densidad y economía pausada de ADN**:
+  - Comida por chunk (`920x920`): de `8–10` → **`1–3` vesículas** (`avg <= 3.2`).
+  - Organismos IA por chunk: de `3–4` → **`0–2` células** (`avg <= 1.6`).
+  - Mantenimiento `SpawnTimer`: `4.5 s` con topes máximos de `5` comidas y `3` células IA en `1800 px * tier_scale`.
+  - ADN reducido: flora **`1–3 ADN`** (`1` en Tiers 1–2), carne **`2–4 ADN`** (`2` en Tiers 1–2), caza **`2–3 ADN`** (+`1–2` gotas), y en estrato `-1` el micro-alimento de `1–2 ADN` cae a **`0 ADN`** (solo biomasa: `+Biomasa (Micro)`).
+
+## 8. Siguiente Hito — Fase 2 (Era Criatura 3D)
 
 - [ ] Prototipar escena 3D en `game/src/era_creature/` usando el renderizador **Forward+**.
 - [ ] Implementar shader *Borderlands* 3D (`hint_depth_texture` + `hint_normal_roughness_texture` o *Inverted Hull* con tinta `#2B1E16`).

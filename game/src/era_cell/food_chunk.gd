@@ -8,8 +8,8 @@ const MEAT_TEXTURE: Texture2D = preload("res://assets/art_2d/food_meat.svg")
 
 @export var is_meat: bool = false
 @export var food_tier: int = 1
-@export var biomass_value: float = 8.0
-@export var dna_value: int = 5
+@export var biomass_value: float = 4.5
+@export var dna_value: int = 1
 
 var chunk_coord: Vector2i = Vector2i.ZERO
 

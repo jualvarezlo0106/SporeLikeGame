@@ -9,11 +9,13 @@
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_soup"]
 shader = ExtResource("6_soup")
-shader_parameter/deep_color = Color(0.09, 0.21, 0.26, 1)
-shader_parameter/caustic_color = Color(0.29, 0.56, 0.6, 1)
-shader_parameter/scroll_speed = 0.08
-shader_parameter/caustic_intensity = 0.26
-shader_parameter/scale_factor = 6.5
+shader_parameter/deep_color = Color(0.06, 0.25, 0.3, 1)
+shader_parameter/mid_color = Color(0.11, 0.42, 0.45, 1)
+shader_parameter/nebula_color = Color(0.16, 0.54, 0.48, 1)
+shader_parameter/caustic_color = Color(0.48, 0.86, 0.68, 1)
+shader_parameter/scroll_speed = 0.06
+shader_parameter/caustic_intensity = 0.3
+shader_parameter/world_scale = 0.0018
 
 [node name="CellWorld" type="Node2D"]
 script = ExtResource("1_world")
@@ -45,7 +47,7 @@ script = ExtResource("2_bg")
 [node name="FloatingTextLayer" type="Node2D" parent="."]
 
 [node name="SpawnTimer" type="Timer" parent="."]
-wait_time = 2.5
+wait_time = 4.5
 autostart = true
 
 [node name="CanvasLayer" type="CanvasLayer" parent="."]

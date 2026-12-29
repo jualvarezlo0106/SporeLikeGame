@@ -21,6 +21,7 @@ func _initialize() -> void:
 		"test_infinite_movement_and_chunk_streaming",
 		"test_progressive_scale_and_mutation_emergence",
 		"test_stratum_ecology_filtering",
+		"test_reduced_density_and_dna_economy",
 		"test_player_movement_and_eating",
 		"test_ui_layout_and_focus",
 	]:
@@ -320,6 +321,46 @@ func test_stratum_ecology_filtering() -> bool:
 	assert_eq(chunk.monitorable, false, "tier -2 FoodChunk disables monitorable")
 	chunk.queue_free()
 	await process_frame
+	return true
+
+
+func test_reduced_density_and_dna_economy() -> bool:
+	var gen_script: Script = load("res://src/era_cell/microbial_world_gen.gd") as Script
+	var g: RefCounted = gen_script.new(133701)
+	var total_food: int = 0
+	var total_cells: int = 0
+	var max_plant_dna_t1: int = 0
+	var max_meat_dna_t1: int = 0
+	var chunk_count: int = 0
+
+	for cx: int in range(-2, 3):
+		for cy: int in range(-2, 2):
+			var d: Dictionary = g.call("generate_chunk_data", cx, cy, 920.0, 1)
+			chunk_count += 1
+			var foods: Array = d["foods"]
+			var cells: Array = d["cells"]
+			total_food += foods.size()
+			total_cells += cells.size()
+			for f: Dictionary in foods:
+				if int(f["tier"]) == 1:
+					if bool(f["is_meat"]):
+						max_meat_dna_t1 = maxi(max_meat_dna_t1, int(f["dna"]))
+					else:
+						max_plant_dna_t1 = maxi(max_plant_dna_t1, int(f["dna"]))
+
+	var avg_food: float = float(total_food) / float(maxi(1, chunk_count))
+	var avg_cells: float = float(total_cells) / float(maxi(1, chunk_count))
+	assert_true(avg_food <= 3.2, "reduced food density avg %.2f <= 3.2 per chunk" % avg_food)
+	assert_true(avg_cells <= 1.6, "reduced AI density avg %.2f <= 1.6 per chunk" % avg_cells)
+	assert_true(max_plant_dna_t1 <= 2, "tier 1 plant DNA reduced (max %d <= 2)" % max_plant_dna_t1)
+	assert_true(max_meat_dna_t1 <= 3, "tier 1 meat DNA reduced (max %d <= 3)" % max_meat_dna_t1)
+
+	# Micro-alimento de 1 ADN debe rendir 0 ADN al subir de estrato
+	var gs: Node = root.get_node("GameState")
+	gs.start_new_run(gs.DietType.HERBIVORE)
+	gs.call("add_biomass", 50.0) # Tier >= 2
+	var micro_yield: Dictionary = gs.call("evaluate_food_yield", int(gs.scale_tier) - 1, 4.5, 1)
+	assert_eq(int(micro_yield["dna"]), 0, "1-DNA food drops to 0 DNA once player outgrows it")
 	return true
 
 

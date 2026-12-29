@@ -49,14 +49,15 @@ flowchart LR
 ### Era 1: Microbiana / Celular (2D)
 *Inspiración directa: Etapa Celular de Spore.*
 
-- **Perspectiva y mundo:** Océano primordial **2D infinito y procedural por chunks** con **4 ambientes diferenciados** que cambian al explorar (*Arrecife de Algas Luminosas*, *Fumarolas Minerales*, *Abismo Bioluminiscente* y *Corrientes de Detritos*), caústicas en coordenadas de mundo y arte entintado con la paleta oficial **Natural Taxonomy**.
-- **Dieta y especialización temprana:**
-  - **Herbívoro:** Se alimenta de algas/flora microscópica (bocas de filtro o probóscide). Mayor tendencia a rasgos pacíficos/defensivos.
-  - **Carnívoro:** Caza otras células o consume materia orgánica animal (mandíbulas, púas, veneno). Mayor agresividad y daño.
+- **Perspectiva y mundo:** Océano primordial **2D infinito y procedural por chunks** con **4 ambientes diferenciados** que cambian al explorar (*Arrecife Turquesa Luminoso*, *Fumarolas Minerales*, *Abismo Bioluminiscente* y *Corrientes de Biofilm*), shader fluido FBM en coordenadas de mundo, capas orgánicas de profundidad (arrecifes porosos, corales bioluminiscentes, redes protoplásmicas, biofilm y suspensión microscópica) fieles a [[era_celular_galeria]] y la paleta oficial **Natural Taxonomy**.
+- **Dieta y especialización temprana (baja densidad y ritmo pausado):**
+  - Ecosistema microbiano despejado (~75% agua abierta, pocos alimentos y organismos simultáneos) para reforzar la sensación de exploración y supervivencia.
+  - **Herbívoro:** Se alimenta de vesículas vegetales luminosas (bocas de filtro o probóscide). Mayor tendencia a rasgos pacíficos/defensivos.
+  - **Carnívoro:** Caza otras células o consume glóbulos protoplásmicos animales (mandíbulas, púas, veneno). Mayor agresividad y daño.
   - **Omnívoro:** Consume ambos tipos de alimento; ofrece máxima adaptabilidad y flexibilidad.
   - *Variantes futuras opcionales:* Filtrador / carroñero / fotosintético para ampliar rutas evolutivas.
 - **Sistema de puntos (Puntos de ADN) y escala paulatina (Estratos 1 a 5):**
-  - Al comer, sobrevivir a depredadores o explorar biomas ricos se obtienen **Puntos de ADN** y **biomasa**.
+  - Al comer se obtiene una cantidad pausada de **ADN** (`1` flora, `2` carne en Tiers 1–2; escala gradual en estratos superiores) y **biomasa**.
   - Conforme el organismo **crece y muta**, avanza paulatinamente entre **5 estratos de escala**: los organismos/alimentos más pequeños pierden valor (menos ADN) hasta volverse fondo irrelevante, mientras se desbloquea la interacción con criaturas y nutrientes más grandes y aumenta el coste en ADN de las siguientes mutaciones.
 - **Reproducción y Editor Celular Modular (con ceremonia de mutación):**
   - Al abrir el **Editor Celular** se invierte ADN en partes (*flagelos, chorro propulsor, bocas, púas, glándula tóxica `Q`, ocelos y cilio quimiorreceptor*) con reembolso exacto del 100% al experimentar.

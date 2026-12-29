@@ -156,22 +156,69 @@ func _draw_spikes() -> void:
 
 
 func _draw_body() -> void:
+	# Cilios periféricos suaves ondulantes (como en referencias 1, 2 y 5)
+	var cilia_count: int = 12
+	for i: int in cilia_count:
+		var a: float = float(i) * TAU / float(cilia_count)
+		# Deja despejada la parte frontal de la boca y la trasera de flagelos
+		if absf(cos(a)) > 0.88:
+			continue
+		var base: Vector2 = Vector2(cos(a) * (body_radius_x - 2.0), sin(a) * (body_radius_y - 2.0))
+		var outward: Vector2 = Vector2(cos(a), sin(a)).normalized()
+		var tang: Vector2 = Vector2(-outward.y, outward.x)
+		var wave: float = sin(_time * 1.35 + float(i) * 0.9) * 3.8
+		var mid: Vector2 = base + outward * 6.0 + tang * (wave * 0.5)
+		var tip: Vector2 = base + outward * 11.0 + tang * wave
+		var pts: PackedVector2Array = PackedVector2Array([base, mid, tip])
+		draw_polyline(pts, Color(INK_COLOR.r, INK_COLOR.g, INK_COLOR.b, 0.58), 3.4, true)
+		draw_polyline(pts, body_color.lightened(0.28), 1.4, true)
+
+	# Membrana exterior y cuerpo translúcido
 	var outer: PackedVector2Array = _make_ellipse(Vector2.ZERO, body_radius_x, body_radius_y, 28)
 	draw_colored_polygon(outer, body_color)
 
-	# Sombra inferior sutil estilo cómic
-	var inner_hl: PackedVector2Array = _make_ellipse(Vector2(3.0, -5.0), body_radius_x * 0.62, body_radius_y * 0.48, 20)
-	var hl_color: Color = body_color.lightened(0.24)
-	hl_color.a = 0.55
+	# Anillo interior de ectoplasma claro (doble membrana)
+	var ecto: PackedVector2Array = _make_ellipse(Vector2.ZERO, body_radius_x * 0.86, body_radius_y * 0.82, 24)
+	var ecto_closed: PackedVector2Array = ecto.duplicate()
+	ecto_closed.append(ecto[0])
+	draw_polyline(ecto_closed, Color(0.91, 0.98, 0.95, 0.42), 2.4, true)
+
+	# Brillo superior estilo acuarela / cómic
+	var inner_hl: PackedVector2Array = _make_ellipse(Vector2(3.0, -5.5), body_radius_x * 0.58, body_radius_y * 0.42, 20)
+	var hl_color: Color = body_color.lightened(0.32)
+	hl_color.a = 0.52
 	draw_colored_polygon(inner_hl, hl_color)
 
-	# Núcleo y orgánulos internos
-	draw_circle(Vector2(-5.0, 2.0), body_radius_y * 0.42, INK_COLOR)
-	draw_circle(Vector2(-5.0, 2.0), body_radius_y * 0.31, core_color)
-	draw_circle(Vector2(-12.0, -6.0), 4.0, Color(0.91, 0.847, 0.722, 0.65))
-	draw_circle(Vector2(5.0, 8.0), 3.3, Color(0.91, 0.847, 0.722, 0.55))
+	# Núcleo con cromatina interna
+	var nuc_pos: Vector2 = Vector2(-5.5, 1.5)
+	var nuc_r: float = body_radius_y * 0.42
+	draw_circle(nuc_pos, nuc_r, INK_COLOR)
+	draw_circle(nuc_pos, nuc_r * 0.78, core_color)
+	draw_arc(nuc_pos + Vector2(-1.5, 0.0), nuc_r * 0.42, 0.4, 2.5, 8, Color(INK_COLOR.r, INK_COLOR.g, INK_COLOR.b, 0.65), 1.8, true)
+	draw_circle(nuc_pos + Vector2(-2.2, -2.2), 1.8, Color(1.0, 1.0, 1.0, 0.7))
 
-	# Contorno tinta nogal marcado
+	# Mitocondria ovalada con cresta en zig-zag
+	var m_pos: Vector2 = Vector2(7.0, 6.5)
+	var m_pts: PackedVector2Array = _make_ellipse(m_pos, 7.0, 4.0, 12)
+	draw_colored_polygon(m_pts, Color(0.90, 0.66, 0.42, 0.92))
+	var m_closed: PackedVector2Array = m_pts.duplicate()
+	m_closed.append(m_pts[0])
+	draw_polyline(m_closed, INK_COLOR, 1.8, true)
+	draw_polyline(PackedVector2Array([
+		m_pos + Vector2(-4.0, 0.0),
+		m_pos + Vector2(-2.0, -1.8),
+		m_pos + Vector2(0.0, 1.8),
+		m_pos + Vector2(2.0, -1.8),
+		m_pos + Vector2(4.0, 0.0),
+	]), INK_COLOR, 1.3, true)
+
+	# Vacuolas translúcidas con punto especular
+	draw_circle(Vector2(-13.0, -7.0), 4.4, INK_COLOR)
+	draw_circle(Vector2(-13.0, -7.0), 3.0, Color(0.91, 0.94, 0.80, 0.82))
+	draw_circle(Vector2(-13.8, -7.8), 1.1, Color.WHITE)
+	draw_circle(Vector2(6.0, -9.0), 3.2, Color(0.91, 0.98, 0.95, 0.58))
+
+	# Contorno principal tinta nogal marcado
 	var closed: PackedVector2Array = outer.duplicate()
 	closed.append(outer[0])
 	draw_polyline(closed, INK_COLOR, 4.0, true)
