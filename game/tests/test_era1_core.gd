@@ -22,6 +22,7 @@ func _initialize() -> void:
 		"test_progressive_scale_and_mutation_emergence",
 		"test_stratum_ecology_filtering",
 		"test_reduced_density_and_dna_economy",
+		"test_interactive_cell_editor_design_and_placement",
 		"test_player_movement_and_eating",
 		"test_ui_layout_and_focus",
 	]:
@@ -419,25 +420,127 @@ func test_player_movement_and_eating() -> bool:
 	return true
 
 
+func test_interactive_cell_editor_design_and_placement() -> bool:
+	var gs: Node = root.get_node("GameState")
+	gs.start_new_run(gs.DietType.HERBIVORE)
+	gs.add_dna(100)
+
+	# 1. Esculpido de proporciones y verificación geométrica en CellVisual
+	gs.call("set_body_proportions", 1.40, 0.70, 1.35, 0.80)
+	var vis_script: Script = load("res://src/era_cell/cell_visual.gd") as Script
+	var vis: Node2D = vis_script.new() as Node2D
+	root.add_child(vis)
+	vis.call("apply_cell_design", gs.call("get_cell_design"))
+
+	var nose_pt: Vector2 = vis.call("get_contour_point", 0.0) as Vector2
+	var side_pt: Vector2 = vis.call("get_contour_point", PI * 0.5) as Vector2
+	assert_true(nose_pt.x > 36.0, "sculpted length extends front contour (%.2f > 36)" % nose_pt.x)
+	assert_true(side_pt.y > 26.0, "sculpted mid_width widens lateral contour (%.2f > 26)" % side_pt.y)
+
+	# 2. Colocación libre con simetría bilateral, movimiento, transformación y reembolso por uid
+	var dna_before: int = int(gs.dna_points)
+	var uid_spike: int = int(gs.call("buy_and_place_part", &"spike", 0.95, true, 0.25, 1.25))
+	assert_true(uid_spike > 0, "buy_and_place_part returns valid uid")
+	var paid: int = dna_before - int(gs.dna_points)
+	assert_true(paid > 0, "DNA deducted for placed spike")
+
+	vis.call("apply_cell_design", gs.call("get_cell_design"))
+	var handles: Array = vis.call("get_placed_part_handles") as Array
+	var spike_handles: int = 0
+	for h: Variant in handles:
+		if h is Dictionary and int((h as Dictionary)["uid"]) == uid_spike:
+			spike_handles += 1
+	assert_eq(spike_handles, 2, "mirrored spike yields 2 interactive handles")
+
+	assert_true(bool(gs.call("move_placed_part", uid_spike, 1.35, false)), "move_placed_part succeeds")
+	assert_true(bool(gs.call("transform_placed_part", uid_spike, -0.35, 0.85)), "transform_placed_part succeeds")
+	var updated: Dictionary = gs.call("get_placed_part", uid_spike) as Dictionary
+	assert_true(absf(float(updated["angle"]) - 1.35) < 0.02, "moved angle persisted")
+	assert_eq(bool(updated["mirror"]), false, "mirror disabled after move")
+	assert_true(absf(float(updated["rot_offset"]) - (-0.35)) < 0.02, "rot_offset persisted")
+	assert_true(absf(float(updated["part_scale"]) - 0.85) < 0.02, "part_scale persisted")
+
+	# No debe permitir quitar la única boca por uid
+	var mouth_uid: int = -1
+	for entry: Variant in (gs.get("placed_parts") as Array):
+		var d: Dictionary = entry as Dictionary
+		if (d["part_id"] as StringName) == &"mouth_filter":
+			mouth_uid = int(d["uid"])
+			break
+	assert_true(mouth_uid > 0, "starter mouth uid found")
+	assert_eq(bool(gs.call("remove_placed_part_by_uid", mouth_uid)), false, "cannot remove last mouth by uid")
+
+	# Quitar la púa por uid devuelve el 100% del ADN exacto pagado
+	assert_true(bool(gs.call("remove_placed_part_by_uid", uid_spike)), "remove_placed_part_by_uid succeeds")
+	assert_eq(int(gs.dna_points), dna_before, "100% DNA refunded on remove by uid")
+
+	# 3. Apariencia personalizada y preservación de colores frente a cambio de dieta
+	var custom_body: Color = Color(0.68, 0.34, 0.48, 1.0)
+	var custom_core: Color = Color(0.42, 0.90, 0.94, 1.0)
+	gs.call("set_cell_appearance", {
+		"body_color": custom_body,
+		"core_color": custom_core,
+		"pattern_id": 3,
+		"show_cilia": false,
+	})
+	assert_true(bool(gs.buy_and_equip_part(&"mouth_jaw")), "buy jaw switches herbivore to omnivore")
+	var design_after: Dictionary = gs.call("get_cell_design") as Dictionary
+	var app_after: Dictionary = design_after["appearance"] as Dictionary
+	assert_eq(bool(app_after["custom_colors"]), true, "custom_colors flag preserved")
+	assert_true((app_after["body_color"] as Color).is_equal_approx(custom_body), "custom body_color preserved after diet change")
+	assert_eq(int(app_after["pattern_id"]), 3, "pattern_id persisted")
+	assert_eq(bool(app_after["show_cilia"]), false, "show_cilia=false persisted")
+
+	vis.call("apply_cell_design", design_after)
+	assert_eq(int(vis.get("pattern_id")), 3, "CellVisual receives pattern_id")
+	assert_eq(bool(vis.get("show_cilia")), false, "CellVisual receives show_cilia")
+
+	vis.queue_free()
+	await process_frame
+	return true
+
+
 func test_ui_layout_and_focus() -> bool:
 	var sizes: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1152, 648)]
-	for s: Vector2i in sizes:
-		var vp: SubViewport = SubViewport.new()
-		vp.size = s
-		root.add_child(vp)
-		var menu: Control = (load("res://ui/main_menu.tscn") as PackedScene).instantiate() as Control
-		vp.add_child(menu)
-		await process_frame
-		await process_frame
+	var scenes: Array[Dictionary] = [
+		{"path": "res://ui/main_menu.tscn", "is_editor": false},
+		{"path": "res://ui/cell_editor.tscn", "is_editor": true},
+	]
+	for spec: Dictionary in scenes:
+		var path: String = str(spec["path"])
+		var is_editor: bool = bool(spec["is_editor"])
+		for s: Vector2i in sizes:
+			var vp: SubViewport = SubViewport.new()
+			vp.size = s
+			root.add_child(vp)
+			var ui: Control = (load(path) as PackedScene).instantiate() as Control
+			vp.add_child(ui)
+			if is_editor:
+				ui.call("open_editor")
+			await process_frame
+			await process_frame
 
-		var screen: Rect2 = Rect2(Vector2.ZERO, Vector2(s))
-		var clipped: int = 0
-		for node: Node in menu.find_children("*", "Control", true, false):
-			var c: Control = node as Control
-			if c.is_visible_in_tree() and not screen.encloses(c.get_global_rect()):
-				clipped += 1
-				push_error("UI clipped at %s: %s -> %s" % [str(s), str(menu.get_path_to(c)), str(c.get_global_rect())])
-		assert_eq(clipped, 0, "main_menu fits viewport %s" % str(s))
-		assert_true(vp.gui_get_focus_owner() != null, "main_menu sets initial focus at %s" % str(s))
-		vp.free()
+			var screen: Rect2 = Rect2(Vector2.ZERO, Vector2(s))
+			var clipped: int = 0
+			for node: Node in ui.find_children("*", "Control", true, false):
+				var c: Control = node as Control
+				if not c.is_visible_in_tree():
+					continue
+				if _is_inside_scroll_container(c, ui):
+					continue
+				if not screen.encloses(c.get_global_rect()):
+					clipped += 1
+					push_error("UI clipped in %s at %s: %s -> %s" % [path, str(s), str(ui.get_path_to(c)), str(c.get_global_rect())])
+			assert_eq(clipped, 0, "%s fits viewport %s" % [path.get_file(), str(s)])
+			assert_true(vp.gui_get_focus_owner() != null, "%s sets initial focus at %s" % [path.get_file(), str(s)])
+			vp.free()
 	return true
+
+
+func _is_inside_scroll_container(node: Node, root_ui: Node) -> bool:
+	var p: Node = node.get_parent()
+	while p != null and p != root_ui:
+		if p is ScrollContainer:
+			return true
+		p = p.get_parent()
+	return false

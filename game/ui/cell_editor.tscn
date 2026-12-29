@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://ui/cell_editor.gd" id="1_editor"]
+[ext_resource type="Script" path="res://ui/cell_editor_canvas.gd" id="2_canvas"]
 
 [node name="CellEditor" type="Control"]
 process_mode = 2
@@ -19,109 +20,234 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.11, 0.08, 0.06, 0.62)
+color = Color(0.11, 0.08, 0.06, 0.68)
 
-[node name="CenterContainer" type="CenterContainer" parent="."]
+[node name="SafeMargin" type="MarginContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 10
 
-[node name="Panel" type="PanelContainer" parent="CenterContainer"]
-custom_minimum_size = Vector2(920, 520)
-layout_mode = 2
-
-[node name="MainVBox" type="VBoxContainer" parent="CenterContainer/Panel"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="Header" type="HBoxContainer" parent="CenterContainer/Panel/MainVBox"]
-layout_mode = 2
-
-[node name="Title" type="Label" parent="CenterContainer/Panel/MainVBox/Header"]
+[node name="Panel" type="PanelContainer" parent="SafeMargin"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 24
-text = "Editor Celular — Mutaciones"
+size_flags_vertical = 3
 
-[node name="EditorDNALabel" type="Label" parent="CenterContainer/Panel/MainVBox/Header"]
+[node name="MainVBox" type="VBoxContainer" parent="SafeMargin/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="HBoxContainer" parent="SafeMargin/Panel/MainVBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="SafeMargin/Panel/MainVBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 20
+text = "Laboratorio Celular — Spore"
+
+[node name="SymmetryToggleBtn" type="Button" parent="SafeMargin/Panel/MainVBox/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(132, 32)
+layout_mode = 2
+toggle_mode = true
+button_pressed = true
+text = "Simetría: ON"
+
+[node name="EditorDNALabel" type="Label" parent="SafeMargin/Panel/MainVBox/Header"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "ADN disponible: 20"
+theme_override_font_sizes/font_size = 15
+text = "ADN: 20 | Estrato 1/5"
 
-[node name="HSeparator" type="HSeparator" parent="CenterContainer/Panel/MainVBox"]
+[node name="HSeparator" type="HSeparator" parent="SafeMargin/Panel/MainVBox"]
 layout_mode = 2
 
-[node name="Columns" type="HBoxContainer" parent="CenterContainer/Panel/MainVBox"]
+[node name="Columns" type="HBoxContainer" parent="SafeMargin/Panel/MainVBox"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 20
+theme_override_constants/separation = 10
 
-[node name="CatalogCol" type="VBoxContainer" parent="CenterContainer/Panel/MainVBox/Columns"]
+[node name="LeftCol" type="VBoxContainer" parent="SafeMargin/Panel/MainVBox/Columns"]
+custom_minimum_size = Vector2(268, 0)
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ModeBar" type="HBoxContainer" parent="SafeMargin/Panel/MainVBox/Columns/LeftCol"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="TabPartsBtn" type="Button" parent="SafeMargin/Panel/MainVBox/Columns/LeftCol/ModeBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+button_pressed = true
+text = "Piezas"
+
+[node name="TabPaintBtn" type="Button" parent="SafeMargin/Panel/MainVBox/Columns/LeftCol/ModeBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+size_flags_horizontal = 3
+toggle_mode = true
+text = "Forma y Pintura"
+
+[node name="PartsPane" type="VBoxContainer" parent="SafeMargin/Panel/MainVBox/Columns/LeftCol"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 6
+
+[node name="CategoryBar" type="HBoxContainer" parent="SafeMargin/Panel/MainVBox/Columns/LeftCol/PartsPane"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="CatalogScroll" type="ScrollContainer" parent="SafeMargin/Panel/MainVBox/Columns/LeftCol/PartsPane"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="CatalogList" type="VBoxContainer" parent="SafeMargin/Panel/MainVBox/Columns/LeftCol/PartsPane/CatalogScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="ShapePaintPane" type="ScrollContainer" parent="SafeMargin/Panel/MainVBox/Columns/LeftCol"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="ShapePaintVBox" type="VBoxContainer" parent="SafeMargin/Panel/MainVBox/Columns/LeftCol/ShapePaintPane"]
+unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8
 
-[node name="CatalogTitle" type="Label" parent="CenterContainer/Panel/MainVBox/Columns/CatalogCol"]
+[node name="CenterCol" type="VBoxContainer" parent="SafeMargin/Panel/MainVBox/Columns"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 17
-text = "Catálogo de Partes"
-
-[node name="Scroll" type="ScrollContainer" parent="CenterContainer/Panel/MainVBox/Columns/CatalogCol"]
-layout_mode = 2
+size_flags_horizontal = 3
 size_flags_vertical = 3
+theme_override_constants/separation = 6
 
-[node name="CatalogList" type="VBoxContainer" parent="CenterContainer/Panel/MainVBox/Columns/CatalogCol/Scroll"]
+[node name="EditorCanvas" type="Control" parent="SafeMargin/Panel/MainVBox/Columns/CenterCol"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(340, 250)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("2_canvas")
+
+[node name="InspectorBar" type="HBoxContainer" parent="SafeMargin/Panel/MainVBox/Columns/CenterCol"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SelectedPartLabel" type="Label" parent="SafeMargin/Panel/MainVBox/Columns/CenterCol/InspectorBar"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 10
+theme_override_font_sizes/font_size = 12
+text = "Selecciona una pieza"
+clip_text = true
 
-[node name="VSeparator" type="VSeparator" parent="CenterContainer/Panel/MainVBox/Columns"]
+[node name="RotLbl" type="Label" parent="SafeMargin/Panel/MainVBox/Columns/CenterCol/InspectorBar"]
 layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Rot"
 
-[node name="EquippedCol" type="VBoxContainer" parent="CenterContainer/Panel/MainVBox/Columns"]
-custom_minimum_size = Vector2(360, 0)
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="EquippedTitle" type="Label" parent="CenterContainer/Panel/MainVBox/Columns/EquippedCol"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 17
-text = "Partes Equipadas"
-
-[node name="EquippedList" type="VBoxContainer" parent="CenterContainer/Panel/MainVBox/Columns/EquippedCol"]
+[node name="PartRotSlider" type="HSlider" parent="SafeMargin/Panel/MainVBox/Columns/CenterCol/InspectorBar"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(66, 22)
+layout_mode = 2
+min_value = -1.15
+max_value = 1.15
+step = 0.05
+
+[node name="ScaleLbl" type="Label" parent="SafeMargin/Panel/MainVBox/Columns/CenterCol/InspectorBar"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Tam"
+
+[node name="PartScaleSlider" type="HSlider" parent="SafeMargin/Panel/MainVBox/Columns/CenterCol/InspectorBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(66, 22)
+layout_mode = 2
+min_value = 0.65
+max_value = 1.45
+step = 0.05
+value = 1.0
+
+[node name="PartMirrorBtn" type="Button" parent="SafeMargin/Panel/MainVBox/Columns/CenterCol/InspectorBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(46, 30)
+layout_mode = 2
+toggle_mode = true
+text = "Par"
+
+[node name="RemovePartBtn" type="Button" parent="SafeMargin/Panel/MainVBox/Columns/CenterCol/InspectorBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(82, 30)
+layout_mode = 2
+text = "Quitar"
+
+[node name="RightCol" type="VBoxContainer" parent="SafeMargin/Panel/MainVBox/Columns"]
+custom_minimum_size = Vector2(228, 0)
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="EquippedTitle" type="Label" parent="SafeMargin/Panel/MainVBox/Columns/RightCol"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "Piezas en tu Célula"
+
+[node name="EquippedScroll" type="ScrollContainer" parent="SafeMargin/Panel/MainVBox/Columns/RightCol"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 8
+horizontal_scroll_mode = 0
 
-[node name="StatsBox" type="PanelContainer" parent="CenterContainer/Panel/MainVBox/Columns/EquippedCol"]
-layout_mode = 2
-
-[node name="StatsSummaryLabel" type="Label" parent="CenterContainer/Panel/MainVBox/Columns/EquippedCol/StatsBox"]
+[node name="EquippedList" type="VBoxContainer" parent="SafeMargin/Panel/MainVBox/Columns/RightCol/EquippedScroll"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 13
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="StatsBox" type="PanelContainer" parent="SafeMargin/Panel/MainVBox/Columns/RightCol"]
+layout_mode = 2
+
+[node name="StatsSummaryLabel" type="Label" parent="SafeMargin/Panel/MainVBox/Columns/RightCol/StatsBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
 text = "Estadísticas..."
 autowrap_mode = 2
 
-[node name="Footer" type="HBoxContainer" parent="CenterContainer/Panel/MainVBox"]
+[node name="Footer" type="HBoxContainer" parent="SafeMargin/Panel/MainVBox"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 
-[node name="StatusLabel" type="Label" parent="CenterContainer/Panel/MainVBox/Footer"]
+[node name="StatusLabel" type="Label" parent="SafeMargin/Panel/MainVBox/Footer"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 12
 text = "Reembolso 100% de ADN al quitar partes."
+clip_text = true
 
-[node name="CloseEditorButton" type="Button" parent="CenterContainer/Panel/MainVBox/Footer"]
+[node name="CloseEditorButton" type="Button" parent="SafeMargin/Panel/MainVBox/Footer"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(200, 44)
+custom_minimum_size = Vector2(190, 38)
 layout_mode = 2
 text = "Volver al Océano"

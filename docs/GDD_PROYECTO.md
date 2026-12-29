@@ -59,9 +59,10 @@ flowchart LR
 - **Sistema de puntos (Puntos de ADN) y escala paulatina (Estratos 1 a 5):**
   - Al comer se obtiene una cantidad pausada de **ADN** (`1` flora, `2` carne en Tiers 1–2; escala gradual en estratos superiores) y **biomasa**.
   - Conforme el organismo **crece y muta**, avanza paulatinamente entre **5 estratos de escala**: los organismos/alimentos más pequeños pierden valor (menos ADN) hasta volverse fondo irrelevante, mientras se desbloquea la interacción con criaturas y nutrientes más grandes y aumenta el coste en ADN de las siguientes mutaciones.
-- **Reproducción y Editor Celular Modular (con ceremonia de mutación):**
-  - Al abrir el **Editor Celular** se invierte ADN en partes (*flagelos, chorro propulsor, bocas, púas, glándula tóxica `Q`, ocelos y cilio quimiorreceptor*) con reembolso exacto del 100% al experimentar.
-  - Al confirmar nuevas mutaciones, el organismo **desaparece sumergiéndose** y **vuelve a aparecer más grande** con su nueva morfología mientras la cámara y el ecosistema se reajustan a su nueva escala.
+- **Reproducción y Editor Celular Interactivo estilo *Spore* (con ceremonia de mutación):**
+  - Al abrir el **Laboratorio Celular** (`E` / `Tab`), el jugador dispone de un lienzo interactivo tipo placa de Petri donde puede **esculpir proporciones del cuerpo** (largo y anchos frontal/medio/trasero mediante 5 nodos arrastrables o deslizadores), **colocar y recolocar cualquiera de las 9 partes** (*flagelos, chorro propulsor, bocas, púas, glándula tóxica `Q`, ocelos y cilio quimiorreceptor*) en cualquier punto de la membrana con **Simetría Bilateral ON/OFF**, rotar/escalar cada pieza y quitarlas con reembolso exacto del 100% de ADN.
+  - Incluye pestaña de **Forma y Pintura** con paletas de 8 colores de membrana y 8 de núcleo/patrón, **5 patrones celulares** (*Translúcido, Motas, Franjas, Manto, Retícula*) y activación/desactivación de cilios periféricos.
+  - Al confirmar nuevas mutaciones, el organismo **desaparece sumergiéndose** y **vuelve a aparecer más grande** con su morfología y pintura exactas mientras la cámara y el ecosistema se reajustan a su nueva escala.
 - **Condición de salto a Era 2:** Alcanzar un nivel crítico de complejidad, tamaño y desarrollar un **sistema nervioso / ganglio central primitivo**. Una secuencia de transición muestra la emergencia desde el agua hacia la costa en 3D.
 
 ---

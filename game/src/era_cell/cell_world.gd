@@ -343,6 +343,9 @@ func _close_editor() -> void:
 	if did_mutate and _pending_mutation:
 		_pending_mutation = false
 		player.play_mutation_emergence(_pending_from_scale, _pending_to_scale, _pending_new_tier)
+	elif not did_mutate and GameState.did_modify_design_in_session():
+		AudioManager.play_sfx(&"mutate")
+		player.visual.play_eat_pulse()
 
 
 func _open_evolve_modal() -> void:

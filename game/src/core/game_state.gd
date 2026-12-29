@@ -32,6 +32,7 @@ signal dna_changed(new_amount: int)
 signal biomass_changed(current: float, target: float, stage: int)
 signal diet_changed(new_diet: int)
 signal parts_changed(parts: Array[StringName])
+signal cell_design_changed(design: Dictionary)
 signal scale_tier_changed(new_tier: int, new_scale: float)
 signal mutation_transition_requested(from_scale: float, to_scale: float, new_tier: int)
 signal evolution_ready()
@@ -49,15 +50,31 @@ var scale_tier: int = 1
 var organism_scale: float = 1.0
 var mutation_count: int = 0
 var equipped_parts: Array[StringName] = []
+var body_proportions: Dictionary = {
+	"length_scale": 1.0,
+	"front_width": 1.0,
+	"mid_width": 1.0,
+	"rear_width": 1.0,
+}
+var appearance: Dictionary = {
+	"body_color": Color(0.29, 0.58, 0.62, 1.0),
+	"core_color": Color(1.0, 0.784, 0.216, 1.0),
+	"pattern_id": 0,
+	"show_cilia": true,
+	"custom_colors": false,
+}
+var placed_parts: Array[Dictionary] = []
 var plants_eaten: int = 0
 var meat_eaten: int = 0
 var cells_defeated: int = 0
 var evolution_unlocked: bool = false
 
 var _equipped_paid_costs: Array[int] = []
+var _next_part_uid: int = 1
 var _editor_start_scale: float = 1.0
 var _editor_start_tier: int = 1
 var _editor_bought_in_session: bool = false
+var _editor_design_modified: bool = false
 var _cached_stats: Dictionary = {}
 
 
@@ -81,27 +98,42 @@ func start_new_run(diet: DietType) -> void:
 	cells_defeated = 0
 	evolution_unlocked = false
 	_editor_bought_in_session = false
+	_editor_design_modified = false
+	_next_part_uid = 1
+	body_proportions = {
+		"length_scale": 1.0,
+		"front_width": 1.0,
+		"mid_width": 1.0,
+		"rear_width": 1.0,
+	}
+	appearance = {
+		"body_color": Color(0.29, 0.58, 0.62, 1.0),
+		"core_color": Color(1.0, 0.784, 0.216, 1.0),
+		"pattern_id": 0,
+		"show_cilia": true,
+		"custom_colors": false,
+	}
+	_apply_default_diet_colors(diet)
+	placed_parts.clear()
 	equipped_parts.clear()
 	_equipped_paid_costs.clear()
 
 	match diet:
 		DietType.HERBIVORE:
-			equipped_parts.append(&"mouth_filter")
-			_equipped_paid_costs.append(10)
+			_append_placed_part_internal(&"mouth_filter", 0.0, false, 0.0, 1.0, 10)
 		DietType.CARNIVORE:
-			equipped_parts.append(&"mouth_jaw")
-			_equipped_paid_costs.append(15)
+			_append_placed_part_internal(&"mouth_jaw", 0.0, false, 0.0, 1.0, 15)
 		DietType.OMNIVORE:
-			equipped_parts.append(&"mouth_proboscis")
-			_equipped_paid_costs.append(25)
-	equipped_parts.append(&"flagellum")
-	_equipped_paid_costs.append(10)
+			_append_placed_part_internal(&"mouth_proboscis", 0.0, false, 0.0, 1.0, 25)
+	_append_placed_part_internal(&"flagellum", PI, false, 0.0, 1.0, 10)
+	_sync_equipped_from_placed()
 
 	_recalculate()
 	dna_changed.emit(dna_points)
 	biomass_changed.emit(biomass, biomass_to_evolve, growth_stage)
 	diet_changed.emit(int(current_diet))
 	parts_changed.emit(equipped_parts.duplicate())
+	cell_design_changed.emit(get_cell_design())
 	scale_tier_changed.emit(scale_tier, organism_scale)
 
 
@@ -133,10 +165,15 @@ func begin_editor_session() -> void:
 	_editor_start_scale = organism_scale
 	_editor_start_tier = scale_tier
 	_editor_bought_in_session = false
+	_editor_design_modified = false
 
 
 func did_mutate_in_editor_session() -> bool:
 	return _editor_bought_in_session
+
+
+func did_modify_design_in_session() -> bool:
+	return _editor_design_modified
 
 
 func finish_editor_session() -> bool:
@@ -200,25 +237,124 @@ func can_afford(cost: int) -> bool:
 	return dna_points >= cost
 
 
-func buy_and_equip_part(part_id: StringName) -> bool:
-	if equipped_parts.size() >= get_max_equipped_parts():
-		return false
+func get_cell_design() -> Dictionary:
+	var parts_copy: Array[Dictionary] = []
+	for entry: Dictionary in placed_parts:
+		parts_copy.append(entry.duplicate())
+	return {
+		"body_proportions": body_proportions.duplicate(),
+		"appearance": appearance.duplicate(),
+		"placed_parts": parts_copy,
+		"diet": int(current_diet),
+	}
+
+
+func get_default_placement_for_part(part_id: StringName) -> Dictionary:
 	var part: CellPartData = PartCatalog.get_part(part_id)
 	if part == null:
-		return false
+		return {"angle": 0.0, "mirror": false}
+	var cat_count: int = 0
+	for entry: Dictionary in placed_parts:
+		var other: CellPartData = PartCatalog.get_part(entry["part_id"] as StringName)
+		if other != null and other.category == part.category:
+			cat_count += 1
+	match part.category:
+		CellPartData.PartCategory.MOUTH:
+			if cat_count == 0:
+				return {"angle": 0.0, "mirror": false}
+			return {"angle": clampf(0.36 * float(cat_count), 0.25, 1.05), "mirror": true}
+		CellPartData.PartCategory.PROPULSION:
+			if cat_count == 0:
+				return {"angle": PI, "mirror": false}
+			return {"angle": clampf(PI - 0.34 * float(cat_count), 1.85, 2.88), "mirror": true}
+		CellPartData.PartCategory.DEFENSE:
+			return {"angle": clampf(0.85 + 0.45 * float(cat_count), 0.55, 2.45), "mirror": true}
+		CellPartData.PartCategory.SENSOR:
+			return {"angle": clampf(0.42 + 0.30 * float(cat_count), 0.28, 1.45), "mirror": true}
+	return {"angle": 1.1, "mirror": true}
+
+
+func buy_and_place_part(part_id: StringName, angle: float, mirror: bool, rot_offset: float = 0.0, part_scale: float = 1.0) -> int:
+	if placed_parts.size() >= get_max_equipped_parts():
+		return -1
+	var part: CellPartData = PartCatalog.get_part(part_id)
+	if part == null:
+		return -1
 	var effective_cost: int = get_part_effective_cost(part_id)
 	if not can_afford(effective_cost):
-		return false
+		return -1
+
+	var norm: Dictionary = _normalize_part_placement(angle, mirror)
+	var uid: int = _append_placed_part_internal(
+		part_id,
+		float(norm["angle"]),
+		bool(norm["mirror"]),
+		clampf(rot_offset, -1.15, 1.15),
+		clampf(part_scale, 0.65, 1.45),
+		effective_cost
+	)
+	_sync_equipped_from_placed()
 	dna_points -= effective_cost
-	equipped_parts.append(part_id)
-	_equipped_paid_costs.append(effective_cost)
 	mutation_count += 1
 	_editor_bought_in_session = true
+	_editor_design_modified = true
 	_recalculate()
 	dna_changed.emit(dna_points)
 	diet_changed.emit(int(current_diet))
 	parts_changed.emit(equipped_parts.duplicate())
-	return true
+	cell_design_changed.emit(get_cell_design())
+	return uid
+
+
+func buy_and_equip_part(part_id: StringName) -> bool:
+	var def_pos: Dictionary = get_default_placement_for_part(part_id)
+	var uid: int = buy_and_place_part(part_id, float(def_pos["angle"]), bool(def_pos["mirror"]))
+	return uid != -1
+
+
+func get_placed_part(uid: int) -> Dictionary:
+	for entry: Dictionary in placed_parts:
+		if int(entry["uid"]) == uid:
+			return entry.duplicate()
+	return {}
+
+
+func move_placed_part(uid: int, angle: float, mirror: bool) -> bool:
+	for i: int in placed_parts.size():
+		if int(placed_parts[i]["uid"]) == uid:
+			var norm: Dictionary = _normalize_part_placement(angle, mirror)
+			placed_parts[i]["angle"] = float(norm["angle"])
+			placed_parts[i]["mirror"] = bool(norm["mirror"])
+			_editor_design_modified = true
+			cell_design_changed.emit(get_cell_design())
+			return true
+	return false
+
+
+func transform_placed_part(uid: int, rot_offset: float, part_scale: float) -> bool:
+	for i: int in placed_parts.size():
+		if int(placed_parts[i]["uid"]) == uid:
+			placed_parts[i]["rot_offset"] = clampf(rot_offset, -1.15, 1.15)
+			placed_parts[i]["part_scale"] = clampf(part_scale, 0.65, 1.45)
+			_editor_design_modified = true
+			cell_design_changed.emit(get_cell_design())
+			return true
+	return false
+
+
+func set_placed_part_mirror(uid: int, mirror: bool) -> bool:
+	for i: int in placed_parts.size():
+		if int(placed_parts[i]["uid"]) == uid:
+			var ang: float = float(placed_parts[i]["angle"])
+			if mirror and absf(sin(ang)) < 0.14:
+				ang = 0.32 if cos(ang) >= 0.0 else (PI - 0.32)
+			var norm: Dictionary = _normalize_part_placement(ang, mirror)
+			placed_parts[i]["angle"] = float(norm["angle"])
+			placed_parts[i]["mirror"] = bool(norm["mirror"])
+			_editor_design_modified = true
+			cell_design_changed.emit(get_cell_design())
+			return true
+	return false
 
 
 func count_equipped_mouths() -> int:
@@ -238,26 +374,75 @@ func count_part(part_id: StringName) -> int:
 	return count
 
 
-func remove_and_refund_part(part_id: StringName) -> bool:
-	var idx: int = equipped_parts.rfind(part_id)
+func remove_placed_part_by_uid(uid: int) -> bool:
+	var idx: int = -1
+	for i: int in placed_parts.size():
+		if int(placed_parts[i]["uid"]) == uid:
+			idx = i
+			break
 	if idx == -1:
 		return false
+	var part_id: StringName = placed_parts[idx]["part_id"] as StringName
 	var part: CellPartData = PartCatalog.get_part(part_id)
 	if part == null:
 		return false
 	if part.category == CellPartData.PartCategory.MOUTH and count_equipped_mouths() <= 1:
 		return false
-	var refund_amount: int = part.dna_cost
-	if idx < _equipped_paid_costs.size():
-		refund_amount = _equipped_paid_costs[idx]
-		_equipped_paid_costs.remove_at(idx)
-	equipped_parts.remove_at(idx)
+	var refund_amount: int = int(placed_parts[idx]["paid_cost"])
+	placed_parts.remove_at(idx)
+	_sync_equipped_from_placed()
 	dna_points += refund_amount # Reembolso exacto 100% estilo Spore
+	_editor_design_modified = true
 	_recalculate()
 	dna_changed.emit(dna_points)
 	diet_changed.emit(int(current_diet))
 	parts_changed.emit(equipped_parts.duplicate())
+	cell_design_changed.emit(get_cell_design())
 	return true
+
+
+func remove_and_refund_part(part_id: StringName) -> bool:
+	var target_uid: int = -1
+	for i: int in range(placed_parts.size() - 1, -1, -1):
+		if (placed_parts[i]["part_id"] as StringName) == part_id:
+			target_uid = int(placed_parts[i]["uid"])
+			break
+	if target_uid == -1:
+		return false
+	return remove_placed_part_by_uid(target_uid)
+
+
+func set_body_proportions(length_s: float, front_w: float, mid_w: float, rear_w: float) -> void:
+	body_proportions["length_scale"] = clampf(length_s, 0.65, 1.55)
+	body_proportions["front_width"] = clampf(front_w, 0.55, 1.45)
+	body_proportions["mid_width"] = clampf(mid_w, 0.60, 1.50)
+	body_proportions["rear_width"] = clampf(rear_w, 0.50, 1.45)
+	_editor_design_modified = true
+	_cached_stats["length_scale"] = float(body_proportions["length_scale"])
+	_cached_stats["mid_width"] = float(body_proportions["mid_width"])
+	cell_design_changed.emit(get_cell_design())
+
+
+func reset_body_proportions() -> void:
+	set_body_proportions(1.0, 1.0, 1.0, 1.0)
+
+
+func set_cell_appearance(patch: Dictionary) -> void:
+	if patch.has("reset_colors") and bool(patch["reset_colors"]):
+		appearance["custom_colors"] = false
+		_apply_default_diet_colors(current_diet)
+	if patch.has("body_color"):
+		appearance["body_color"] = patch["body_color"]
+		appearance["custom_colors"] = true
+	if patch.has("core_color"):
+		appearance["core_color"] = patch["core_color"]
+		appearance["custom_colors"] = true
+	if patch.has("pattern_id"):
+		appearance["pattern_id"] = clampi(int(patch["pattern_id"]), 0, 4)
+	if patch.has("show_cilia"):
+		appearance["show_cilia"] = bool(patch["show_cilia"])
+	_editor_design_modified = true
+	cell_design_changed.emit(get_cell_design())
 
 
 func register_food_eaten(is_meat: bool, biomass_gain: float, dna_gain: int) -> void:
@@ -400,6 +585,9 @@ func _recalculate() -> void:
 	elif has_herb:
 		current_diet = DietType.HERBIVORE
 
+	if not bool(appearance.get("custom_colors", false)):
+		_apply_default_diet_colors(current_diet)
+
 	var prev_tier: int = scale_tier
 	var extra_parts: int = maxi(0, equipped_parts.size() - 2)
 	var bio_ratio: float = biomass / maxf(1.0, biomass_to_evolve)
@@ -420,7 +608,56 @@ func _recalculate() -> void:
 		"diet": int(current_diet),
 		"scale": organism_scale,
 		"scale_tier": scale_tier,
+		"length_scale": float(body_proportions.get("length_scale", 1.0)),
+		"mid_width": float(body_proportions.get("mid_width", 1.0)),
 	}
 	stats_recalculated.emit(_cached_stats.duplicate())
 	if scale_tier != prev_tier:
 		scale_tier_changed.emit(scale_tier, organism_scale)
+
+
+func _apply_default_diet_colors(diet: DietType) -> void:
+	match diet:
+		DietType.HERBIVORE:
+			appearance["body_color"] = Color(0.42, 0.557, 0.459, 1.0)
+			appearance["core_color"] = Color(0.68, 0.85, 0.62, 1.0)
+		DietType.CARNIVORE:
+			appearance["body_color"] = Color(0.722, 0.365, 0.22, 1.0)
+			appearance["core_color"] = Color(1.0, 0.56, 0.38, 1.0)
+		DietType.OMNIVORE:
+			appearance["body_color"] = Color(0.29, 0.58, 0.62, 1.0)
+			appearance["core_color"] = Color(1.0, 0.784, 0.216, 1.0)
+
+
+func _append_placed_part_internal(part_id: StringName, angle: float, mirror: bool, rot_offset: float, part_scale: float, paid_cost: int) -> int:
+	var uid: int = _next_part_uid
+	_next_part_uid += 1
+	placed_parts.append({
+		"uid": uid,
+		"part_id": part_id,
+		"angle": angle,
+		"rot_offset": rot_offset,
+		"part_scale": part_scale,
+		"mirror": mirror,
+		"paid_cost": paid_cost,
+	})
+	return uid
+
+
+func _sync_equipped_from_placed() -> void:
+	equipped_parts.clear()
+	_equipped_paid_costs.clear()
+	for entry: Dictionary in placed_parts:
+		equipped_parts.append(entry["part_id"] as StringName)
+		_equipped_paid_costs.append(int(entry["paid_cost"]))
+
+
+func _normalize_part_placement(angle: float, mirror: bool) -> Dictionary:
+	var a: float = wrapf(angle, -PI, PI)
+	if absf(a) < 0.14 or (absf(sin(a)) < 0.14 and cos(a) >= 0.0):
+		return {"angle": 0.0, "mirror": false}
+	if absf(absf(a) - PI) < 0.14 or (absf(sin(a)) < 0.14 and cos(a) < 0.0):
+		return {"angle": PI, "mirror": false}
+	if mirror:
+		return {"angle": absf(a), "mirror": true}
+	return {"angle": a, "mirror": false}

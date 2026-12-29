@@ -8,11 +8,11 @@
 
 ## Estado Actual del Proyecto
 
-- **Fase:** `Fase 1 Completada — Era Celular 2D v1.4 (Sopa Primordial · 4 Biomas · 5 Estratos)`
+- **Fase:** `Fase 1 Completada — Era Celular 2D v1.5 (Editor Celular Interactivo · Sopa Primordial)`
 - **Repositorio oficial:** [github.com/jualvarezlo0106/SporeLikeGame](https://github.com/jualvarezlo0106/SporeLikeGame.git) (rama `main`)
 - **Motor gráfico decidido:** **Godot 4.8-stable** (2D nativo + 3D Forward+/Vulkan, GDScript 2.0)
 - **Stack creativo:** **Blender** · **Krita** · **Inkscape** · **Obsidian**
-- **Estado jugable:** Era Celular 2D v1.4 completa en `game/` (`82 passed, 0 failed`, 18 scripts OK, 2 shaders OK, 3 buses de audio OK, sweep de 200 semillas OK). Ver [Devlog Fase 1](docs/devlog/Fase1_Era_Celular_2D.md).
+- **Estado jugable:** Era Celular 2D v1.5 completa en `game/` (`108 passed, 0 failed`, 19 scripts OK, 2 shaders OK, 3 buses de audio OK, sweep de 200 semillas OK). Ver [Devlog Fase 1](docs/devlog/Fase1_Era_Celular_2D.md).
 
 ---
 
@@ -48,7 +48,7 @@ c:\Proyectos\SporeLikeGame\
 ## Cómo Probar el Juego (Era Celular 2D)
 
 1. Abre **Godot 4.8** e importa `c:\Proyectos\SporeLikeGame\game\project.godot`.
-2. Pulsa **Play (F5)**. Controles: `WASD` / `Flechas` (nadar), `Espacio` / `Shift` (impulso), `Q` / `Clic derecho` (Nube Tóxica si equipas `Glándula Tóxica`), `E` / `Tab` (Editor Celular con reembolso 100% ADN).
+2. Pulsa **Play (F5)**. Controles: `WASD` / `Flechas` (nadar), `Espacio` / `Shift` (impulso), `Q` / `Clic derecho` (Nube Tóxica si equipas `Glándula Tóxica`), `E` / `Tab` (abrir **Laboratorio Celular interactivo**: arrastra nodos para esculpir proporciones, coloca/mueve/rota piezas con simetría bilateral, usa rueda para escalar, clic derecho o `Supr` para quitar con reembolso 100% ADN y personaliza colores/patrones).
 3. Pruebas automatizadas headless:
    ```powershell
    $GODOT = "C:\Users\juanj\Downloads\Godot_v4.8-stable_win64.exe\Godot_v4.8-stable_win64_console.exe"

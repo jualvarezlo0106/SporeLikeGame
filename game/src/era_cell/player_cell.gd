@@ -34,9 +34,19 @@ var _invuln_timer: float = 0.0
 var _hint_cd_timer: float = 0.0
 var _mutation_tween: Tween = null
 
+var _base_body_radius: float = 23.0
+var _base_eat_radius: float = 36.0
+var _base_combat_radius: float = 29.0
+var _body_shape: CircleShape2D = null
+var _eat_shape: CircleShape2D = null
+var _combat_shape: CircleShape2D = null
+
+@onready var body_col: CollisionShape2D = $CollisionShape2D
 @onready var visual: CellVisual = $CellVisual
 @onready var eat_area: Area2D = $EatArea
+@onready var eat_col: CollisionShape2D = $EatArea/CollisionShape2D
 @onready var combat_area: Area2D = $CombatArea
+@onready var combat_col: CollisionShape2D = $CombatArea/CollisionShape2D
 @onready var camera: CellCamera = $CellCamera
 @onready var dash_particles: CPUParticles2D = $DashParticles
 
@@ -47,15 +57,29 @@ func _ready() -> void:
 	collision_mask = 24 # bits 4 (ai_cell) + 5 (world_bounds)
 	add_to_group("player")
 
+	if body_col.shape is CircleShape2D:
+		_body_shape = (body_col.shape as CircleShape2D).duplicate() as CircleShape2D
+		_base_body_radius = _body_shape.radius
+		body_col.shape = _body_shape
+	if eat_col.shape is CircleShape2D:
+		_eat_shape = (eat_col.shape as CircleShape2D).duplicate() as CircleShape2D
+		_base_eat_radius = _eat_shape.radius
+		eat_col.shape = _eat_shape
+	if combat_col.shape is CircleShape2D:
+		_combat_shape = (combat_col.shape as CircleShape2D).duplicate() as CircleShape2D
+		_base_combat_radius = _combat_shape.radius
+		combat_col.shape = _combat_shape
+
 	eat_area.area_entered.connect(_on_eat_area_entered)
 	combat_area.body_entered.connect(_on_combat_body_entered)
 
 	GameState.parts_changed.connect(_on_parts_changed)
+	GameState.cell_design_changed.connect(_on_cell_design_changed)
 	GameState.biomass_changed.connect(_on_biomass_changed)
 	GameState.stats_recalculated.connect(_on_stats_recalculated)
 
 	_apply_stats(GameState.get_computed_stats(), true)
-	visual.apply_equipped_parts(GameState.equipped_parts, int(GameState.current_diet))
+	_apply_cell_design(GameState.get_cell_design())
 
 
 func _physics_process(delta: float) -> void:
@@ -140,7 +164,7 @@ func play_mutation_emergence(from_scale: float, to_scale: float, new_tier: int) 
 	_mutation_tween.tween_property(visual, "rotation", TAU * 0.75, 0.34)
 	# Cambio de morfología y estratos mientras está oculto
 	_mutation_tween.chain().tween_callback(func() -> void:
-		visual.apply_equipped_parts(GameState.equipped_parts, int(GameState.current_diet))
+		_apply_cell_design(GameState.get_cell_design())
 		visual.rotation = 0.0
 		_update_camera_zoom(to_scale)
 		mutation_submerged.emit()
@@ -258,9 +282,28 @@ func _on_combat_body_entered(body: Node2D) -> void:
 		take_damage(enemy.attack_damage * incoming_mult, -dir_to_enemy)
 
 
-func _on_parts_changed(parts: Array[StringName]) -> void:
+func _on_parts_changed(_parts: Array[StringName]) -> void:
 	if not is_mutating:
-		visual.apply_equipped_parts(parts, int(GameState.current_diet))
+		_apply_cell_design(GameState.get_cell_design())
+
+
+func _on_cell_design_changed(design: Dictionary) -> void:
+	if not is_mutating:
+		_apply_cell_design(design)
+
+
+func _apply_cell_design(design: Dictionary) -> void:
+	visual.apply_cell_design(design)
+	var body_factor: float = clampf((visual.length_scale + visual.mid_width) * 0.5, 0.78, 1.30)
+	if _body_shape != null:
+		_body_shape.radius = _base_body_radius * body_factor
+	if _eat_shape != null:
+		_eat_shape.radius = _base_eat_radius * body_factor
+	if _combat_shape != null:
+		_combat_shape.radius = _base_combat_radius * body_factor
+	eat_area.position.x = (visual.length_scale - 1.0) * 14.0
+	if dash_particles != null:
+		dash_particles.position.x = -24.0 * visual.length_scale
 
 
 func _on_biomass_changed(_current: float, _target: float, _stage: int) -> void:

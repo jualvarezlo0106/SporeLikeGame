@@ -13,13 +13,13 @@ aliases:
 
 # Devlog — Fase 1: *Vertical Slice* de la Era Celular 2D
 
-> [!success] Estado: Fase 1 Completada (v1.4 — Sopa Primordial) y verificada en **Godot 4.8-stable**
+> [!success] Estado: Fase 1 Completada (v1.5 — Editor Celular Interactivo estilo *Spore*) y verificada en **Godot 4.8-stable**
 > - **Proyecto Godot:** `game/project.godot`
-> - **Pruebas headless:** `82 passed, 0 failed` (`res://tests/test_era1_core.gd`)
-> - **Compilación de scripts:** `18 scripts checked, 0 broken`
+> - **Pruebas headless:** `108 passed, 0 failed` (`res://tests/test_era1_core.gd`)
+> - **Compilación de scripts:** `19 scripts checked, 0 broken`
 > - **Buses de audio:** `Master, SFX, Ambient` (`unknown bus references: 0`)
 > - **Shaders:** `Compiled 2 shaders` (0 `SHADER ERROR`)
-> - **Smoke runs:** `cell_world.tscn` y `main_menu.tscn` sin `SCRIPT ERROR` ni `ERROR:`
+> - **Smoke runs:** `cell_world.tscn`, `main_menu.tscn` y `cell_editor.tscn` sin `SCRIPT ERROR` ni `ERROR:`
 >
 > Relacionados: [[00_Inicio_MOC]] · [[GDD_PROYECTO]] · [[godot4_documentacion]] · [[spore_mecanicas]] · [[era_celular_galeria]] · [[ui_paletas_galeria]]
 
@@ -59,7 +59,7 @@ flowchart TD
   - `microbial_world_gen.gd` — Generador procedural infinito determinista por semilla (`FastNoiseLite` dual: temperatura + nutrientes) con 4 biomas y datos separados del render.
   - `food_chunk.gd/.tscn`, `cell_visual.gd`, `cell_camera.gd`, `soup_background.gd` (props entintados por bioma + parallax con culling), `player_cell.gd/.tscn` (movimiento infinito + ceremonia de mutación), `ai_cell.gd/.tscn` (FSM + estratos), `toxin_cloud.gd/.tscn`, `cell_world.gd/.tscn` (streaming de chunks `3x3`/`5x5`).
 - **UI (`ui/`):**
-  - `main_menu.gd/.tscn`, `cell_hud.gd/.tscn`, `cell_editor.gd/.tscn`.
+  - `main_menu.gd/.tscn`, `cell_hud.gd/.tscn`, `cell_editor_canvas.gd` (lienzo interactivo de placa de Petri con 5 nodos de esculpido, *ghost preview*, simetría y rotación), `cell_editor.gd/.tscn`.
 - **Pruebas:**
   - `tests/test_era1_core.gd` — Suite automatizada `SceneTree` (catálogo, economía ADN/reembolso, trigger de evolución, movimiento/alimentación física, layout y foco UI en `1280x720` y `1152x648`).
 
@@ -163,7 +163,21 @@ flowchart TD
   - Mantenimiento `SpawnTimer`: `4.5 s` con topes máximos de `5` comidas y `3` células IA en `1800 px * tier_scale`.
   - ADN reducido: flora **`1–3 ADN`** (`1` en Tiers 1–2), carne **`2–4 ADN`** (`2` en Tiers 1–2), caza **`2–3 ADN`** (+`1–2` gotas), y en estrato `-1` el micro-alimento de `1–2 ADN` cae a **`0 ADN`** (solo biomasa: `+Biomasa (Micro)`).
 
-## 8. Siguiente Hito — Fase 2 (Era Criatura 3D)
+## 8. Iteración 1.5 Completada — Editor Celular Interactivo estilo *Spore*
+
+- [x] **Estado de diseño celular completo y retrocompatible (`game_state.gd`)**:
+  - Nueva señal `cell_design_changed(design: Dictionary)` y estructuras `body_proportions` (`length_scale`, `front_width`, `mid_width`, `rear_width`), `appearance` (`body_color`, `core_color`, `pattern_id`, `show_cilia`, `custom_colors`) y `placed_parts` (cada instancia con `uid`, `part_id`, `angle`, `rot_offset`, `part_scale`, `mirror`, `paid_cost`).
+  - APIs interactivas (`buy_and_place_part`, `move_placed_part`, `transform_placed_part`, `set_placed_part_mirror`, `remove_placed_part_by_uid`, `set_body_proportions`, `set_cell_appearance`) manteniendo `equipped_parts` y `buy_and_equip_part` / `remove_and_refund_part` 100% sincronizados.
+- [x] **Contorno esculpido, 5 patrones y piezas en ángulos arbitrarios (`cell_visual.gd` + `player_cell.gd`)**:
+  - Perfil paramétrico suave en 3 zonas (`get_contour_point`, `get_contour_normal`, `closest_contour_angle`) y renderizado individual (`draw_part_instance`) para las 9 partes ancladas en cualquier punto de la membrana con simetría bilateral opcional.
+  - **5 patrones celulares**: `Translúcido`, `Motas`, `Franjas`, `Manto` y `Retícula`, más interruptor de **Cilios Periféricos**.
+  - **Fidelidad 1:1 en juego real:** `PlayerCell` actualiza colisiones físicas, zona de boca/estela de partículas y visual tanto en tiempo real como durante la ceremonia de mutación (`play_mutation_emergence`), mientras `AICell` conserva compatibilidad total.
+- [x] **Laboratorio Celular interactivo (`cell_editor_canvas.gd` + `cell_editor.tscn/.gd`)**:
+  - Lienzo central tipo placa de Petri entintada con **5 nodos arrastrables** para esculpir largo/anchos del cuerpo, **vista previa fantasma** al elegir una pieza del catálogo, **clic y arrastre** para recolocar piezas alrededor del contorno, **pomo de rotación**, **rueda del ratón** para escalar (`Shift + Rueda` para rotar), **clic derecho / Supr** para quitar con **reembolso 100% ADN**, e interruptor **Simetría: ON/OFF**.
+  - Panel izquierdo de pestañas (**Piezas** con filtros por categoría y botón `+` de acceso rápido / **Forma y Pintura** con deslizadores sincronizados, paletas de 8 colores de membrana y 8 de núcleo, 5 patrones y cilios), barra inspectora de pieza seleccionada y lista individual de piezas equipadas.
+  - Verificación de layout responsivo **sin recortes ni desbordes** en `1280x720` y `1152x648` con foco inicial garantizado.
+
+## 9. Siguiente Hito — Fase 2 (Era Criatura 3D)
 
 - [ ] Prototipar escena 3D en `game/src/era_creature/` usando el renderizador **Forward+**.
 - [ ] Implementar shader *Borderlands* 3D (`hint_depth_texture` + `hint_normal_roughness_texture` o *Inverted Hull* con tinta `#2B1E16`).
